@@ -1,0 +1,117 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<h1>Académico</h1>
+<p>Unidades, cursos, docentes e inscripciones dentro de tu ámbito.</p>
+</div>
+<div class="descargas-carga">
+<a class="boton primario" href="{% url 'cuentas:curso_nuevo' %}">Registrar curso</a>
+<a class="boton secundario" href="{% url 'cuentas:persona_nueva' %}">Registrar persona</a>
+<a class="boton secundario" href="{% url 'cuentas:catalogos' %}">Altas en bloque</a>
+</div>
+</header>{% if es_administrador %}<section class="panel">
+<h2>Unidades educativas</h2>
+<a href="{% url 'cuentas:unidad_nueva' %}">Registrar unidad y primer director</a>
+<p>
+<a href="{% url 'admin:academico_gestionacademica_changelist' %}">Gestionar gestiones escolares</a>
+</p>
+<ul>{% for unidad in unidades %}<li>{{ unidad }} <a href="{% url 'cuentas:unidad_editar' unidad.pk %}">Editar unidad</a> · <a href="{% url 'cuentas:unidad_eliminar' unidad.pk %}">Eliminar unidad</a> · Año de creación {{ unidad.anio_creacion|default:'Por completar' }} · {% if unidad.operativa %}Operativa{% else %}Preparación{% endif %}</li>{% endfor %}</ul>
+</section>{% endif %}<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<h2>Cursos</h2>{% if es_administrador or es_director %}<a href="{% url 'cuentas:cambiar_curso' %}">Cambiar inscripción de curso</a>{% endif %}{% if es_administrador or es_director %}<a href="{% url 'cuentas:asignar' %}">Asignar docente</a>{% endif %}</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código de curso</th>
+<th>Unidad</th>
+<th>Gestión</th>
+<th>Curso</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>{% for curso in cursos %}<tr>
+<td>{{ curso.codigo }}</td>
+<td>{{ curso.unidad.codigo }}</td>
+<td>{{ curso.gestion.anio }}</td>
+<td>{{ curso.curso }}{% if not curso.activo %} · Retirado{% endif %}</td>
+<td>{% if es_administrador or es_director %}<a href="{% url 'cuentas:curso_editar' curso.pk %}">Editar</a>
+<form class="form-en-linea" method="post" action="{% url 'cuentas:retirar' 'curso' curso.pk %}">{% csrf_token %}<button class="enlace-boton">Retirar del ámbito activo</button>
+</form>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<h2>Docentes y directores</h2>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nombre</th>
+<th>Perfil</th>
+<th>Unidad</th>
+</tr>
+</thead>
+<tbody>{% for persona in personal %}<tr>
+<td>{{ persona.codigo }}</td>
+<td>{{ persona.get_full_name }}</td>
+<td>{{ persona.get_perfil_display }}</td>
+<td>{{ persona.unidad.codigo }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<h2>Asignaciones docentes</h2>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Docente</th>
+<th>Curso</th>
+<th>Estado</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>{% for asignacion in asignaciones %}<tr>
+<td>{{ asignacion.docente.codigo }}</td>
+<td>{{ asignacion.curso }}</td>
+<td>{% if asignacion.activa %}Activa{% else %}Retirada{% endif %}</td>
+<td>{% if es_administrador or es_director %}<form method="post" action="{% url 'cuentas:retirar' 'asignacion' asignacion.pk %}">{% csrf_token %}<button class="enlace-boton">Retirar asignación</button>
+</form>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<h2>Estudiantes inscritos</h2>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Gestión</th>
+<th>Curso</th>
+<th>Estado</th>
+<th>Ficha</th>
+</tr>
+</thead>
+<tbody>{% for r in inscripciones %}<tr>
+<td>{{ r.alumno.codigo }}</td>
+<td>{{ r.gestion }}</td>
+<td>{{ r.grado }}.º {{ r.paralelo }}</td>
+<td>{{ r.get_situacion_display }}</td>
+<td>
+<a href="{% url 'historial:ficha' r.pk %}">Seguimiento individual</a>{% if es_administrador or es_director %}<form class="form-en-linea" method="post" action="{% url 'cuentas:retirar' 'inscripcion' r.pk %}">{% csrf_token %}<button class="enlace-boton">Registrar retiro</button>
+</form>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>{% endblock %}

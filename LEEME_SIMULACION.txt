@@ -1,0 +1,14 @@
+Actualización demo5 · Simulación T1
+
+1. Detén el servidor con Ctrl+C y respalda la carpeta demo5.
+2. Extrae este ZIP en la carpeta que contiene manage.py. Acepta reemplazar
+   los archivos del programa.
+3. Abre INICIAR_DEMO.bat.
+4. En el entorno local de demostración, entra como superusuario. Ve a
+   Seguimiento del curso, selecciona NSDLP y abre la ficha del estudiante.
+   Pulsa Ver porcentaje de simulación. El tablero también tiene este enlace.
+   El resultado proviene de la regresión logística entrenada con datos ficticios.
+   Las simulaciones no se guardan como predicciones ni generan alertas.
+
+La actualización incluye los archivos de la entrega anterior. Si ya cargaste las
+notas, basta con reiniciar. Para completar las pendientes, consulta LEEME_ACTUALIZACION.txt.

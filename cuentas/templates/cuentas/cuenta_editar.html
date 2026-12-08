@@ -1,0 +1,20 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<h1>Administrar cuenta</h1>
+<p>{{ cuenta.codigo|default:cuenta.username }} · {{ cuenta.get_perfil_display }}</p>
+</div>
+</header>
+<section class="panel formulario-panel">
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="boton primario" type="submit">Guardar cambios</button>
+</form>
+<p>
+<a href="{% url 'cuentas:configurar_perfil' cuenta.pk %}">Configurar perfil y vínculos académicos</a>
+</p>
+</section>
+<section class="panel">
+<h2>Contraseña y estado</h2>
+<p>Un restablecimiento genera una nueva clave temporal individual y exige cambiarla al ingresar.</p>
+<form method="post">{% csrf_token %}<button class="boton secundario" name="accion" value="restablecer">Restablecer contraseña</button>
+<button class="boton secundario" name="accion" value="baja">Dar de baja y conservar vínculos</button>
+</form>
+</section>{% endblock %}

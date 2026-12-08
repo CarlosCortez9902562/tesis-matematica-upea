@@ -1,0 +1,25 @@
+{% extends 'academico/seguimiento/base.html' %}
+{% load l10n %}
+{% block title %}{{ inscripcion.estudiante.codigo }} · Matemática{% endblock %}
+{% block content %}
+<a class="volver" href="{% url 'seguimiento:tablero' %}?gestion={{ inscripcion.gestion_id }}&amp;curso={{ inscripcion.curso_id }}">← Volver al curso</a>
+<header class="cabecera"><div><p class="sobretexto">{{ inscripcion.curso }} · Gestión {{ inscripcion.gestion.anio }}</p><h1>{{ inscripcion.estudiante.codigo }}</h1><p>Ficha de seguimiento de Matemática</p></div><span class="estado {{ estado }}">{{ etiqueta }}</span></header>
+<div class="ficha-superior">
+  <section class="panel riesgo-panel"><p class="sobretexto">Estimación con T1</p><h2>Riesgo de bajo rendimiento anual</h2><strong class="riesgo-grande">{% if riesgo != None %}{{ riesgo|floatformat:1 }}<span> %</span>{% else %}Pendiente{% endif %}</strong>
+    <p>{% if riesgo != None %}Nota utilizada {{ registro.t1|floatformat:"-2" }} / 100 · Corte de alerta {{ corte|floatformat:"-2" }} %{% else %}{{ etiqueta }}. Revisa la nota disponible y el modelo de demostración.{% endif %}</p><p class="nota-modelo">Modelo ajustado con datos ficticios. Resultado anticipado anual &lt; 51. Las respuestas diagnósticas y de encuesta aportan contexto a esta ficha.</p>
+  </section>
+  <section class="panel"><h2>Calificaciones de la demostración</h2><div class="notas">{% for etiqueta_nota, valor in cierre %}<div><span>{{ etiqueta_nota }}</span><strong>{% if valor != None %}{{ valor|floatformat:"-2" }}{% else %}—{% endif %}</strong><small>{% if valor != None %}de 100{% else %}Sin nota{% endif %}</small></div>{% endfor %}</div><p class="ayuda">T2, T3 y anual describen el cierre ficticio y se muestran para la exposición. La predicción se calcula con T1.</p></section>
+</div>
+<div class="ficha-inferior">
+  <section class="panel"><div class="panel-cabecera sin-relleno"><div><h2>Diagnóstico por contenido</h2><p>Dos ejercicios por contenido · Un punto por ejercicio</p></div></div>
+    {% for contenido in diagnostico %}<div class="contenido-barra"><div><strong>{{ contenido.nombre }}</strong><span>{% if contenido.completo %}{{ contenido.obtenido }} de 2{% else %}{{ contenido.evaluados }} de 2 ítems registrados{% endif %}</span></div><div class="barra" role="meter" aria-label="{{ contenido.nombre }}" aria-valuemin="0" aria-valuemax="2" aria-valuenow="{{ contenido.obtenido }}"><span style="width:{{ contenido.porcentaje|unlocalize }}%"></span></div><small>{{ contenido.tema }}{% if not contenido.completo %} · Completar respuestas{% endif %}</small></div>{% endfor %}
+    <p class="ayuda">El puntaje corresponde a los ejercicios incluidos en el borrador de demostración.</p>
+  </section>
+  <section class="panel"><h2>Contexto de estudio</h2><dl class="encuesta"><div><dt>Días de práctica por semana</dt><dd>{{ registro.dias_practica|default:'Sin respuesta' }}</dd></div><div><dt>Confianza para empezar un problema</dt><dd>{{ registro.confianza|default:'Sin respuesta' }}</dd></div><div><dt>Apoyo elegido por el estudiante</dt><dd>{{ registro.apoyo|default:'Sin respuesta' }}</dd></div></dl></section>
+</div>
+<section class="panel sugerencias"><h2>Refuerzo sugerido</h2><p>Reglas del prototipo para revisión docente. Se propone revisar un contenido cuando sus dos ítems están registrados y el puntaje es menor que 2.</p>
+  {% for contenido in refuerzos %}<article><h3>{{ contenido.nombre }}</h3><p>{{ contenido.sugerencia }}</p></article>{% empty %}<p>{% if respuestas_registradas == 6 %}Se resolvieron correctamente los seis ejercicios incluidos. El docente puede ampliar la evaluación.{% else %}Completa los puntajes del diagnóstico para generar sugerencias por contenido.{% endif %}</p>{% endfor %}
+  {% if registro.apoyo %}<p class="preferencia">Para preparar la actividad, considerar el apoyo elegido <strong>{{ registro.apoyo|lower }}</strong>.</p>{% endif %}
+</section>
+{% if registro %}<p class="ayuda">Archivo de origen {{ registro.archivo_origen }} · Última carga {{ registro.actualizado|date:'d/m/Y H:i' }}</p>{% endif %}
+{% endblock %}

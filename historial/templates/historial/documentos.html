@@ -1,0 +1,7 @@
+{% extends 'historial/base.html' %}
+{% block content %}
+<header class="cabecera"><div><p class="sobretexto">{{ colegio.nombre }}</p><h1>Entrevistas y documentos</h1><p>Conserva instrumentos y evidencias del colegio seleccionado.</p></div></header>
+<section class="panel"><p>La entrevista semiestructurada al docente describe la evaluación, los registros y el seguimiento. Una encuesta estudiantil o prueba por contenidos utiliza un instrumento distinto. Adjuntar archivos no extrae automáticamente respuestas ni diagnostica estudiantes.</p>
+{% if perms.historial.add_documento %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="boton primario" type="submit">Guardar documento</button></form><p class="ayuda">PDF, DOCX, XLSX o audio MP3/M4A/MP4/WAV. Hasta 20 MB por archivo.</p>{% endif %}</section>
+<section class="panel"><h2>Archivos del colegio</h2>{% for d in documentos %}<article><h3>{{ d.titulo }}</h3><p>{{ d.get_tipo_display }} · {{ d.creado }} · <a href="{% url 'historial:descargar_documento' d.pk %}">Descargar {{ d.nombre_original }}</a></p></article>{% empty %}<p>Aún no se adjuntaron documentos.</p>{% endfor %}</section>
+{% endblock %}

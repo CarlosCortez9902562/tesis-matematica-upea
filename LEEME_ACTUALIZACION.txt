@@ -1,0 +1,22 @@
+Actualización para demo5 de Nuestra Señora de La Paz II
+
+1. Cierra el servidor. Haz una copia de tu carpeta demo5.
+2. Extrae esta actualización dentro de la carpeta que contiene manage.py, demo.sqlite3
+   y la carpeta venv. Acepta reemplazar los archivos del programa.
+3. Copia Notas_y_Aptitudes_NSDLP_2024_2026.zip a esa misma carpeta sin extraerlo.
+4. Ejecuta CARGAR_T1_NSDLP.bat. Completa solamente las notas T1 de 5.º A y 6.º A de 2026.
+5. Abre INICIAR_DEMO.bat y revisa Seguimiento del curso.
+
+En la base compartida se comprobaron 98 registros históricos con T1 y nota anual
+y 0 resultados inferiores a 51. El tablero explica esta limitación.
+La actualización usa la misma regresión logística del simulador y permite
+publicar un modelo para una unidad cuando existan las dos clases en el ajuste
+y en una prueba posterior sin alumnos compartidos con el ajuste.
+
+Para evaluar, abre PowerShell en demo5 y ejecuta, ajustando años y corte si corresponde:
+.\venv\Scripts\python.exe manage.py evaluar_modelo_anual_ue NSDLP --entrenamiento 2024 --evaluacion 2025 --corte-alerta 0.20 --settings=config.demo_settings
+
+Revisa la matriz frente a la referencia mayoritaria antes de publicar. Si la
+evaluación sustenta el uso, repetir con --publicar guarda el modelo para gestiones
+posteriores a la prueba en Seguimiento del curso y en la ficha del personal.
+La herramienta antigua de demostración sigue funcionando con sus datos ficticios.

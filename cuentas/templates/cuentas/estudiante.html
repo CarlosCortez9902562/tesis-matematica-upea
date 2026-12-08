@@ -1,0 +1,50 @@
+{% extends 'historial/base.html' %}{% load l10n %}{% block content %}<header class="cabecera">
+<div>
+<p class="sobretexto">{{ request.user.codigo }}</p>
+<h1>Mi seguimiento académico</h1>
+<p>Consulta tus notas, fortalezas y contenidos para practicar.</p>
+</div>
+</header>
+<form method="get" class="panel filtros">
+<div class="campo">
+<label for="gestion">Gestión escolar</label>
+<select id="gestion" name="gestion">{% for r in registros %}<option value="{{ r.gestion }}" {% if r.pk == registro.pk %}selected{% endif %}>{{ r.gestion }} · {{ r.grado }}.º {{ r.paralelo }}</option>{% endfor %}</select>
+</div>
+<button class="boton secundario">Consultar</button>
+</form>{% if registro %}<section class="panel">
+<h2>Mis calificaciones de Matemática</h2>
+<div class="notas">
+<div>
+<span>T1</span>
+<strong>{{ registro.t1|default_if_none:'Pendiente' }}</strong>
+</div>
+<div>
+<span>T2</span>
+<strong>{{ registro.t2|default_if_none:'Pendiente' }}</strong>
+</div>
+<div>
+<span>T3</span>
+<strong>{{ registro.t3|default_if_none:'Pendiente' }}</strong>
+</div>
+<div>
+<span>Anual</span>
+<strong>{{ registro.anual|default_if_none:'Pendiente' }}</strong>
+</div>
+</div>
+<p class="ayuda">Calificaciones sobre 100 puntos · {{ registro.alumno.colegio.nombre }} · {{ registro.get_situacion_display }}</p>
+</section>{% if fila.estado == 'alerta' %}<section class="mensaje warning">
+<h2>Podemos trabajar en tu progreso</h2>
+<p>{% if fila.refuerzos %}Puedes empezar por <strong>{{ fila.refuerzos.0.nombre }}</strong>. {{ fila.refuerzos.0.sugerencia }} Revisa un ejercicio con tu docente y acuerden qué practicar después.{% else %}Todavía puedes mejorar. Revisa tus ejercicios del trimestre y pide a tu docente que te ayude a elegir qué practicar primero.{% endif %}</p>
+</section>{% endif %}<section class="panel">
+<h2>Mis fortalezas y contenidos por reforzar</h2>{% for item in fila.diagnostico %}<article class="contenido-barra">
+<div>
+<strong>{{ item.nombre }}</strong>
+<span>{% if item.evaluacion %}{{ item.evaluacion.obtenido|floatformat:'-2' }} de {{ item.evaluacion.maximo|floatformat:'-2' }}{% else %}Sin evaluar{% endif %}</span>
+</div>{% if item.evaluacion %}<div class="barra">
+<span style="width:{{ item.porcentaje|unlocalize }}%">
+</span>
+</div>
+<p>{% if item.estado == 'fortaleza' %}Fortaleza observada en estos ejercicios.{% else %}{{ item.sugerencia }}{% endif %}</p>{% endif %}</article>{% empty %}<p>Diagnóstico pendiente.</p>{% endfor %}</section>{% else %}<section class="panel">
+<h2>Inscripción pendiente</h2>
+<p>Solicita a tu docente revisar tu inscripción para consultar tus calificaciones.</p>
+</section>{% endif %}{% include 'historial/resumen_aptitudes.html' %}{% endblock %}

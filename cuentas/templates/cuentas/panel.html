@@ -1,0 +1,52 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<p class="sobretexto">{{ request.user.get_full_name|default:request.user.username }}</p>
+<h1>{{ titulo }}</h1>
+<p>Consulta tus unidades, cursos y estudiantes autorizados.</p>
+</div>
+<a class="boton primario" href="{% url 'historial:tablero' %}">Abrir seguimiento</a>
+</header>
+<div class="resumen resumen-tres">
+<div class="tarjeta">
+<span>Unidades disponibles</span>
+<strong>{{ unidades.count }}</strong>
+</div>
+<div class="tarjeta">
+<span>Cursos disponibles</span>
+<strong>{{ cursos.count }}</strong>
+</div>
+<div class="tarjeta">
+<span>Inscripciones y registros anuales</span>
+<strong>{{ registros }}</strong>
+</div>
+</div>
+<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<h2>Mis cursos disponibles</h2>
+<a href="{% url 'cuentas:curso_nuevo' %}">Registrar curso</a>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código de curso</th>
+<th>Unidad</th>
+<th>Gestión escolar</th>
+<th>Curso y paralelo</th>
+<th>Seguimiento</th>
+</tr>
+</thead>
+<tbody>{% for curso in cursos %}<tr>
+<td>{{ curso.codigo }}</td>
+<td>{{ curso.unidad.nombre }}</td>
+<td>{{ curso.gestion.anio }}</td>
+<td>{{ curso.curso }}</td>
+<td>
+<a href="{% url 'historial:tablero' %}?colegio={{ curso.unidad_id }}&amp;gestion={{ curso.gestion.anio }}&amp;grado={{ curso.curso.grado }}&amp;paralelo={{ curso.curso.paralelo }}">Ver curso</a>
+</td>
+</tr>{% empty %}<tr>
+<td colspan="5">Todavía no hay cursos disponibles. Registra un curso o solicita su asignación.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>{% endblock %}

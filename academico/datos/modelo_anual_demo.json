@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "datos_ficticios": true,
+  "gestion_entrenamiento": 2025,
+  "total_entrenamiento": 60,
+  "casos_bajo_rendimiento": 15,
+  "sha256_csv_normalizado": "569f30763a59b322f91d1670a7046dd630e2511cb487ec7e0ce94fb0616e40c2",
+  "entradas": [
+    "T1"
+  ],
+  "umbral_anual": 51,
+  "corte_alerta": 0.2,
+  "configuracion_ajuste": {
+    "iteraciones": 1000,
+    "tasa": 0.1,
+    "penalizacion_l2": 0.01
+  },
+  "modelo": {
+    "medias": [
+      64.61666666666666
+    ],
+    "escalas": [
+      18.135684590209312
+    ],
+    "intercepto": -1.281919979568121,
+    "pesos": [
+      -0.9575925538209943
+    ]
+  }
+}

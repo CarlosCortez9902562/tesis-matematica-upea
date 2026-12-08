@@ -1,0 +1,88 @@
+{% extends 'historial/base.html' %}
+{% block title %}Cargar historial Excel{% endblock %}
+{% block content %}
+<header class="cabecera">
+<div>
+<p class="sobretexto">Preparación de datos</p>
+<h1>Cargar planilla del curso</h1>
+<p>Una planilla por gestión, curso y paralelo. Incluya en ella la nómina del curso.</p>
+</div>
+</header>
+<section class="panel">
+<h2>Identifica el curso y descarga su formato</h2>
+<p>Selecciona el colegio, la gestión, el grado y el paralelo. La hoja <strong>Notas</strong> reúne a todos los estudiantes de ese curso actual.</p>
+<form id="form-carga" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}<div class="filtros sin-borde">{% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+<div class="descargas-carga">
+<a class="boton secundario" data-descargar-planilla href="{% url 'historial:plantilla' %}">Descargar planilla para la selección</a>
+<button class="boton primario" type="submit">Revisar archivo</button>
+</div>
+<section class="aptitudes-carga"><h2>Autoevaluación de aptitudes</h2>
+<p>Usa el curso seleccionado arriba. Descarga la segunda planilla, recoge las respuestas de los estudiantes y revisa el archivo antes de guardarlo.</p>
+<div class="filtros sin-borde"><div class="campo"><label for="trimestre">Trimestre de la autoevaluación</label><select id="trimestre" name="trimestre"><option value="1">Primer trimestre</option><option value="2">Segundo trimestre</option><option value="3">Tercer trimestre</option></select></div>
+<div class="campo"><label for="aptitudes">Planilla de aptitudes completada</label><input id="aptitudes" name="aptitudes" type="file" accept=".xlsx"></div></div>
+<div class="descargas-carga"><a class="boton secundario" data-descargar-planilla href="{% url 'historial:aptitudes' %}">Descargar Excel de aptitudes</a>
+<button class="boton primario" formaction="{% url 'historial:aptitudes' %}" formnovalidate>Revisar aptitudes</button></div></section></form>
+<ol class="instrucciones-carga">
+<li>
+<strong>Curso</strong> identifica el colegio y curso actual. Usa un nombre de archivo como Curso_5A_2026.xlsx.</li>
+<li>
+<strong>Notas</strong> contiene una fila por estudiante del curso actual.</li>
+<li>
+<strong>Historial</strong> contiene las dos gestiones anteriores de esos mismos códigos, con su grado y paralelo reales.</li>
+<li>
+<strong>Diagnostico</strong> recibe los puntajes por contenido del grado; <strong>Instrumento</strong> contiene los ejercicios y sus claves.</li>
+<li>
+<strong>Encuesta</strong> registra hábitos, confianza y apoyo elegido. Un puntaje vacío indica sin evaluar.</li>
+</ol>
+<p class="ayuda">XLSX hasta 5 MB. Hasta 1500 filas en Notas y en Historial. Las notas vacías conservan las existentes. Los estudiantes nuevos pueden carecer de antecedentes.</p>
+</section>
+{% if previa %}<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<div>
+<h2>Vista previa de {{ previa.archivo }}</h2>
+<p>{{ previa.filas|length }} registros de notas · {{ previa.diagnosticos|length }} resultados por contenido · {{ previa.encuestas|length }} encuestas · {{ previa.incidencias|length }} incidencias · Todavía no se guardaron cambios</p>
+</div>
+</div>
+{% if previa.incidencias %}<div class="mensaje error">
+<strong>Corrige las incidencias y vuelve a cargar el archivo.</strong>
+<ul>{% for item in previa.incidencias %}<li>Fila {{ item.fila }}: {{ item.mensaje }}</li>{% endfor %}</ul>
+</div>{% endif %}
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Fila</th>
+<th>Código</th>
+<th>Gestión</th>
+<th>Curso</th>
+<th>T1</th>
+<th>T2</th>
+<th>T3</th>
+<th>Anual</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+{% for fila in previa.filas %}<tr>
+<td>{{ fila.numero }}</td>
+<td>{{ fila.codigo }}</td>
+<td>{{ fila.gestion }}</td>
+<td>{{ fila.datos.grado }}.º {{ fila.datos.paralelo }}</td>
+<td>{{ fila.datos.t1|default_if_none:'Sin nota' }}</td>
+<td>{{ fila.datos.t2|default_if_none:'Sin nota' }}</td>
+<td>{{ fila.datos.t3|default_if_none:'Sin nota' }}</td>
+<td>{{ fila.datos.anual|default_if_none:'Sin nota' }}</td>
+<td>{{ fila.accion }}</td>
+</tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% if previa.filas and not previa.incidencias %}<div class="confirmacion">
+<p>Las filas se guardarán en el colegio y curso seleccionados, con sus antecedentes vinculados por código. Las notas vacías conservan las existentes. Los demás campos se actualizan con lo mostrado. No se eliminan estudiantes ausentes de la planilla.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="accion" value="confirmar">
+<input type="hidden" name="token" value="{{ token }}">
+<button class="boton primario" type="submit">Confirmar carga y ver curso</button>
+</form>
+</div>{% endif %}
+</section>{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<h1>Cuentas</h1>
+<p>Identidades de acceso y estado de las cuentas.</p>
+</div>
+<a class="boton primario" href="{% url 'cuentas:persona_nueva' %}">Crear cuenta académica</a><a class="boton secundario" href="{% url 'cuentas:administrador_nuevo' %}">Crear administrador</a>
+</header>
+<section class="panel tabla-panel">
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Nombre de usuario</th>
+<th>Perfil</th>
+<th>Unidad</th>
+<th>Estado</th>
+<th>Administrar</th>
+</tr>
+</thead>
+<tbody>{% for cuenta in cuentas %}<tr>
+<td>{{ cuenta.codigo|default:'Por configurar' }}</td>
+<td>{{ cuenta.username }}</td>
+<td>{% if cuenta.is_superuser %}Administrador general{% else %}{{ cuenta.get_perfil_display|default:'Por configurar' }}{% endif %}</td>
+<td>{{ cuenta.unidad|default:'Global' }}</td>
+<td>{% if cuenta.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+<td>
+<a href="{% url 'cuentas:cuenta_editar' cuenta.pk %}">Editar y gestionar clave</a>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>{% endblock %}

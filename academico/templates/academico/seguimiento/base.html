@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Seguimiento de Matemática{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'academico/seguimiento.css' %}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <aside class="lateral">
+    <a class="marca" href="{% url 'seguimiento:tablero' %}"><span class="marca-icono">M</span><span>Matemática<small>Seguimiento académico</small></span></a>
+    <nav aria-label="Navegación principal">
+      {% url 'historial:tablero' as historial_url %}{% if historial_url %}<a href="{{ historial_url }}">Historial por colegio</a>{% endif %}
+      <a href="{% url 'seguimiento:tablero' %}" {% if pagina == 'tablero' %}aria-current="page"{% endif %}>Seguimiento del curso</a>
+      <a href="{% url 'seguimiento:cargar' %}" {% if pagina == 'cargar' %}aria-current="page"{% endif %}>Cargar notas</a>
+      <p class="nav-grupo">Registros académicos</p>
+      <a href="{% url 'admin:academico_estudiante_changelist' %}">Estudiantes</a>
+      <a href="{% url 'admin:academico_inscripcion_changelist' %}">Inscripciones</a>
+      <a href="{% url 'admin:academico_curso_changelist' %}">Cursos y paralelos</a>
+      <a href="{% url 'admin:academico_gestionacademica_changelist' %}">Gestiones</a>
+    </nav>
+    <div class="cuenta"><span>{{ request.user.get_username }}</span><form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form></div>
+  </aside>
+  <div class="principal">
+    <div class="aviso-demo"><span class="punto"></span>Demostración con estudiantes, calificaciones y respuestas ficticias</div>
+    <main id="contenido">
+      {% for message in messages %}<div role="status" class="mensaje {{ message.tags }}">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+      <footer>Matemática · Prototipo de tesis de Ingeniería de Sistemas</footer>
+    </main>
+  </div>
+</body>
+</html>

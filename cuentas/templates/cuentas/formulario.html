@@ -1,0 +1,11 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<p class="sobretexto">Matemática · Gestión académica</p>
+<h1>{{ titulo }}</h1>
+<p>{{ ayuda }}</p>
+</div>
+</header>
+<section class="panel formulario-panel">
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="boton primario" type="submit">{{ boton|default:'Guardar' }}</button>
+</form>
+</section>{% endblock %}

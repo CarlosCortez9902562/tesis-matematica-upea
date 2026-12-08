@@ -1,0 +1,35 @@
+{% extends 'academico/seguimiento/base.html' %}
+{% block content %}
+<header class="cabecera">
+  <div><p class="sobretexto">Matemática · Secundaria</p><h1>Seguimiento del curso</h1><p>Consulta las alertas y los contenidos que requieren refuerzo.</p></div>
+  <a class="boton primario" href="{% url 'seguimiento:cargar' %}">Cargar notas</a>
+</header>
+<form method="get" class="filtros panel">
+  {{ form.non_field_errors }}
+  {% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+  <div class="campo buscar"><label for="buscar">Código del estudiante</label><input id="buscar" name="q" placeholder="Buscar DEMO-0001" value="{{ busqueda }}"></div>
+  <button class="boton secundario" type="submit">Consultar</button>
+</form>
+{% if not modelo_disponible %}<div class="mensaje warning">El modelo de demostración está pendiente. Puedes consultar las notas y el diagnóstico.</div>{% endif %}
+<div class="resumen" aria-label="Resumen del curso">
+  <a class="tarjeta {% if estado == 'todos' %}seleccionada{% endif %}" href="?gestion={{ seleccion.gestion.pk }}&amp;curso={{ seleccion.curso.pk }}&amp;q={{ busqueda|urlencode }}&amp;estado=todos" {% if estado == 'todos' %}aria-current="true"{% endif %}><span>Estudiantes del curso</span><strong>{{ conteos.todos }}</strong><small>Ver todo el paralelo</small></a>
+  <a class="tarjeta alerta {% if estado == 'alerta' %}seleccionada{% endif %}" href="?gestion={{ seleccion.gestion.pk }}&amp;curso={{ seleccion.curso.pk }}&amp;q={{ busqueda|urlencode }}&amp;estado=alerta" {% if estado == 'alerta' %}aria-current="true"{% endif %}><span>Con alerta</span><strong>{{ conteos.alerta }}</strong><small>Priorizar la revisión docente</small></a>
+  <a class="tarjeta {% if estado == 'sin_alerta' %}seleccionada{% endif %}" href="?gestion={{ seleccion.gestion.pk }}&amp;curso={{ seleccion.curso.pk }}&amp;q={{ busqueda|urlencode }}&amp;estado=sin_alerta" {% if estado == 'sin_alerta' %}aria-current="true"{% endif %}><span>Bajo el corte de alerta</span><strong>{{ conteos.sin_alerta }}</strong><small>Consultar el seguimiento</small></a>
+  <a class="tarjeta {% if estado == 'pendiente' %}seleccionada{% endif %}" href="?gestion={{ seleccion.gestion.pk }}&amp;curso={{ seleccion.curso.pk }}&amp;q={{ busqueda|urlencode }}&amp;estado=pendiente" {% if estado == 'pendiente' %}aria-current="true"{% endif %}><span>Cálculo pendiente</span><strong>{{ conteos.pendiente }}</strong><small>Revisar disponibilidad de T1</small></a>
+</div>
+<section class="panel tabla-panel">
+  <div class="panel-cabecera"><div><h2>Estudiantes y alertas</h2><p>{{ filas|length }} resultados en esta vista</p></div>{% if corte != None %}<span class="etiqueta">Corte de alerta {{ corte|floatformat:"-2" }} %</span>{% endif %}</div>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Estudiante</th><th>Nota de T1</th><th>Riesgo anual estimado</th><th>Estado</th><th>Diagnóstico</th><th><span class="solo-lector">Ficha</span></th></tr></thead>
+    <tbody>{% for fila in filas %}<tr>
+      <td><a class="codigo" href="{% url 'seguimiento:ficha' fila.inscripcion.pk %}">{{ fila.inscripcion.estudiante.codigo }}</a></td>
+      <td>{% if fila.registro.t1 != None %}{{ fila.registro.t1|floatformat:"-2" }}<small class="en-linea"> / 100</small>{% else %}<span class="atenuado">Sin nota</span>{% endif %}</td>
+      <td>{% if fila.riesgo != None %}<strong>{{ fila.riesgo|floatformat:1 }} %</strong><meter min="0" max="100" value="{{ fila.riesgo|stringformat:'.4f' }}" aria-label="Riesgo de {{ fila.inscripcion.estudiante.codigo }}">{{ fila.riesgo|floatformat:1 }} %</meter>{% else %}<span class="atenuado">Pendiente</span>{% endif %}</td>
+      <td><span class="estado {{ fila.estado }}">{{ fila.etiqueta }}</span></td>
+      <td>{% if fila.respuestas_registradas == 6 %}{% if fila.refuerzos %}{{ fila.refuerzos|length }} contenido{{ fila.refuerzos|length|pluralize:'s' }} a revisar{% else %}6 de 6 puntos{% endif %}{% else %}{{ fila.respuestas_registradas }} de 6 ítems registrados{% endif %}</td>
+      <td><a class="enlace-ficha" href="{% url 'seguimiento:ficha' fila.inscripcion.pk %}">Ver ficha <span aria-hidden="true">→</span></a></td>
+    </tr>{% empty %}<tr><td colspan="6" class="vacio">{% if conteos.todos %}No hay estudiantes que coincidan con estos filtros.{% else %}Todavía no hay inscripciones ficticias para esta selección. Prepara el curso con el comando indicado en la guía.{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<p class="nota-modelo">La estimación utiliza únicamente T1 para anticipar una nota anual inferior a 51. El modelo fue ajustado con datos ficticios. Cada alerta requiere revisión docente.</p>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Historial de Matemática{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'academico/seguimiento.css' %}">
+<link rel="stylesheet" href="{% static 'historial/integrado.css' %}">
+<script src="{% static 'historial/curso.js' %}" defer>
+</script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<aside class="lateral">
+<a class="marca" href="{% url 'cuentas:inicio' %}">
+<span class="marca-icono">M</span>
+<span>Matemática<small>Seguimiento por colegio</small>
+</span>
+</a>
+<nav aria-label="Navegación principal">
+{% if request.user.is_authenticated %}
+<a href="{% url 'cuentas:inicio' %}">Mi panel</a>
+{% if es_estudiante %}<a href="{% url 'cuentas:mi_seguimiento' %}" aria-current="page">Mi seguimiento académico</a>
+{% else %}<a href="{% url 'historial:tablero' %}">Seguimiento del curso</a>
+<a href="{% url 'cuentas:academico' %}">Académico</a>
+<a href="{% url 'cuentas:catalogos' %}">Altas en bloque</a>{% if perms.historial.add_registroanual %}<a href="{% url 'historial:cargar' %}">Cargar calificaciones</a>{% endif %}<p class="nav-grupo">Matemática</p>
+<a href="{% url 'cuentas:vista_previa' %}">Vista previa XLSX de Matemática</a>
+<a href="{% url 'cuentas:prediccion' %}">Predicción anual de Matemática</a>{% endif %}
+{% if es_administrador %}<p class="nav-grupo">Administración</p>
+<a href="{% url 'cuentas:cuentas' %}">Cuentas</a>
+<a href="{% url 'cuentas:grupos' %}">Grupos</a>
+<span class="menu-pendiente">Historia por unidad educativa<small>Etapa posterior</small>
+</span>{% endif %}
+<a href="{% url 'cuentas:cambiar_clave' %}">Cambiar mi contraseña</a>
+{% endif %}<form class="salir-movil" method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button class="enlace-boton">Cerrar sesión</button></form></nav>
+{% if request.user.is_authenticated %}<div class="cuenta">
+<span>{{ request.user.username }}</span>
+<small>{{ request.user.get_perfil_display }}</small>
+<form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button type="submit">Cerrar sesión</button>
+</form>
+</div>{% endif %}</aside>
+<div class="principal">
+{% if seleccion.colegio.es_demostracion or registro.alumno.colegio.es_demostracion %}<div class="aviso-demo">
+<span class="punto">
+</span>Demostración con estudiantes, notas y diagnósticos ficticios</div>{% endif %}
+<main id="contenido">
+{% for message in messages %}<div role="status" class="mensaje {{ message.tags }}">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+<footer>Matemática · Prototipo de tesis de Ingeniería de Sistemas</footer>
+</main>
+</div>
+</body>
+</html>
