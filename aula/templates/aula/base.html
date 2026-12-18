@@ -1,0 +1,16 @@
+{% load static %}<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula Matemática · Secundaria</title><link rel="stylesheet" href="{% static 'aula/estilo.css' %}"></head>
+<body><a class="salto" href="#principal">Ir al contenido</a><header><nav aria-label="Principal"><a class="marca" href="/"><span>∑</span>Aula Matemática</a>
+{% if user.is_authenticated %}<div class="rutas">
+{% if es_estudiante %}<a href="/mi-curso/">Mi curso</a><a href="/progreso/">Mi progreso</a><a href="/practica/">Mis prácticas</a><a href="/perfil/">Mi perfil</a>
+{% else %}{% if es_administrador %}<a href="/gestion/">Administración</a>{% else %}<a href="/">Mis cursos</a>{% endif %}<a href="/prediccion/">Predicción académica</a><a href="/estadisticas/">Estadísticas de rendimiento</a>{% endif %}</div>
+<div class="sesion"><a href="/acceso/cambiar-clave/">Mi clave</a><form action="/salir/" method="post">{% csrf_token %}<button class="salir">Salir</button></form></div>{% endif %}</nav></header>
+<main id="principal">
+{% if user.unidad.es_demostracion or c.unidad.es_demostracion or demo %}<div class="marcaDemo">Simulación · Datos y modelo ficticios</div>{% endif %}
+{% for msg in messages %}<p class="aviso {{ msg.tags }}" role="status">{{ msg }}</p>{% endfor %}
+{% block body %}{% endblock %}
+<footer>Aula Matemática &nbsp; / &nbsp; Secundaria &nbsp; · &nbsp; UPEA</footer></main>
+<script>
+document.querySelectorAll('nav a').forEach(a=>{if(a.pathname===location.pathname)a.setAttribute('aria-current','page')})
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-panel]').forEach(a=>{a.setAttribute('aria-pressed',a===b);document.getElementById(a.dataset.panel).hidden=a!==b})})
+</script></body></html>

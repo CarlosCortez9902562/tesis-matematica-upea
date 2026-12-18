@@ -1,0 +1,4 @@
+{% extends 'historial/base.html' %}{% block content %}
+<header class="cabecera"><div><p class="sobretexto">Administración</p><h1>Grupos y permisos</h1></div><a class="boton primario" href="{% url 'cuentas:grupo_nuevo' %}">Crear grupo</a></header>
+<form method="get" class="panel filtros"><div class="campo"><label for="q">Nombre del grupo</label><input id="q" name="q" value="{{ q }}"></div><button class="boton secundario">Buscar</button></form>
+<section class="panel tabla-panel"><div class="tabla-scroll"><table><thead><tr><th>Grupo</th><th>Permisos</th><th>Acciones</th></tr></thead><tbody>{% for grupo in grupos %}<tr><td>{{ grupo.name }}</td><td>{{ grupo.total }}</td><td><a href="{% url 'cuentas:grupo_editar' grupo.pk %}">Editar</a> · <a href="{% url 'cuentas:grupo_eliminar' grupo.pk %}">Eliminar</a></td></tr>{% empty %}<tr><td colspan="3">Sin grupos para esta búsqueda.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

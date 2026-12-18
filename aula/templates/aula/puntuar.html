@@ -1,0 +1,6 @@
+<section><details {% if unidad.errors or calculo and not calculo.confirmado %}open{% endif %}><summary>Puntajes por tema y ponderación de T1</summary>
+<div class="grid"><div><form method="post">{% csrf_token %}{{ unidad.as_div }}<button name="op" value="puntaje">Guardar puntaje</button></form>
+<h3>Revisar T1 antes de confirmar</h3><p>La suma de los pesos debe ser 100 %. Cada aporte es el puntaje dividido por su máximo y multiplicado por su peso. Sin peso se usa solo para diagnóstico.</p>
+<form method="post">{% csrf_token %}<label>Regla de ponderación autorizada<input name="regla" required maxlength="250"></label><button name="op" value="calcular">Calcular borrador</button></form>
+{% if calculo %}<article><b>T1 calculado · {{ calculo.valor }}</b><p>{{ calculo.regla }} · {{ calculo.autor }}</p>{% if calculo.confirmado %}Confirmado{% elif calculo.autor == user %}<form method="post">{% csrf_token %}<input type="hidden" name="calculo" value="{{ calculo.pk }}"><button name="op" value="confirmar">Confirmar como T1 oficial</button></form>{% endif %}</article>{% endif %}</div>
+<div>{% include 'aula/puntos.html' %}</div></div></details></section>

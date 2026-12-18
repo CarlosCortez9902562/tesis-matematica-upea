@@ -1,0 +1,178 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script src="{% static 'academico/filtro_cobertura_matematica.js' %}" defer></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{{ lista_url }}">Inscripciones</a> › Vista previa XLSX de Matemática
+  </div>
+{% endblock %}
+
+{% block content %}
+  <p>Cargue uno o varios XLSX con CENTRALIZADOR (2024), BOLETIN (2025–2026) u hojas CZ de Matemática.</p>
+  <details>
+    <summary>Estructura admitida en este incremento</summary>
+    <p>Use Matemática en A1. Escriba Gestión, Grado y Paralelo en A2:A4,
+      con sus valores en B2:B4. En la fila 5 use Código interno en A5 y los encabezados
+      T1, T2, T3 y Anual en L/O/R/T para CENTRALIZADOR o en L/P/T/W para BOLETIN.
+      Los datos empiezan en la fila 6.</p>
+    <p>El CENTRALIZADOR institucional de 2024 usa el encabezado de las filas 13 a 15
+      y el padrón desde la fila 16. Las notas se leen en L, O, R y T.</p>
+    <p>El BOLETIN institucional de 2025 y 2026 usa la gestión de CARATULA!F13,
+      el encabezado de las filas 15 a 17 y el padrón desde la fila 18.
+      Las notas se leen en L, P, T y W.</p>
+    <p>Para las hojas CZ, use nombres como CZ 4ºA. La gestión se lee de W2,
+      el área de V5 y el paralelo de X9. La vista lee T1 en la columna L desde la fila 16,
+      con el encabezado del trimestre en J13:L13 y Nota en L14.
+      Identifique la columna del vínculo con el encabezado Código interno
+      entre las filas 13 y 15.</p>
+  </details>
+  {% if por_confirmar %}
+    <p role="alert">Complete los datos solicitados en las incidencias, vuelva a seleccionar
+      los archivos que quiera comparar y genere la vista previa.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      <legend>Archivos y confirmación de metadatos faltantes</legend>
+      <p>Los datos de confirmación se aplican a los campos faltantes de cada archivo.</p>
+      {{ form.as_p }}
+    </fieldset>
+    <div class="submit-row"><input type="submit" value="Generar vista previa"></div>
+  </form>
+
+  {% if paralelos %}
+    <p id="filtro-cobertura-matematica" hidden>
+      <label for="paralelo-cobertura">Filtrar cobertura por paralelo</label>
+      <select id="paralelo-cobertura">
+        <option value="">Todos</option>
+        {% for paralelo in paralelos %}
+          <option value="{{ paralelo }}">{{ paralelo }}</option>
+        {% endfor %}
+      </select>
+    </p>
+  {% endif %}
+
+  {% for resultado in resultados %}
+    <section aria-labelledby="archivo-{{ forloop.counter }}">
+      <h2 id="archivo-{{ forloop.counter }}">{{ resultado.archivo }}{% if resultados|length > 1 %} ({{ forloop.counter }} de {{ resultados|length }}){% endif %}</h2>
+      {% if resultado.csv_t3 %}
+        <p><a href="data:text/csv;charset=utf-8;base64,{{ resultado.csv_t3.contenido }}"
+              download="{{ resultado.csv_t3.nombre }}">Descargar CSV de inscripciones con T1, T2 y T3 utilizables</a></p>
+      {% elif resultado.sin_casos_completos_t3 %}
+        <p>Este archivo no tiene inscripciones con T1, T2 y T3 utilizables.</p>
+      {% endif %}
+      {% if resultado.resumen_hojas %}
+        <h2>Resumen de filas de datos por hoja</h2>
+        <p>Las filas pendientes solo tienen pendiente el código interno. Si además hay un error en una nota, la fila se cuenta como con error.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Hoja</th><th scope="col">Total</th><th scope="col">Válidas</th>
+              <th scope="col">Pendientes</th><th scope="col">Con error</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for hoja, resumen in resultado.resumen_hojas.items %}
+              <tr>
+                <th scope="row">{{ hoja }}</th><td>{{ resumen.total }}</td><td>{{ resumen.validas }}</td>
+                <td>{{ resumen.pendientes }}</td><td>{{ resumen.con_error }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      {% if resultado.coberturas %}
+        <div data-cobertura-archivo>
+          <h2>Resumen de cobertura del archivo</h2>
+          <p>Las incidencias de celda incluyen todas las filas de cada grupo.</p>
+          {% for cobertura in resultado.coberturas %}
+            <div data-paralelo="{{ cobertura.paralelo }}">
+              <h3>Gestión {{ cobertura.gestion }} · Grado {{ cobertura.grado }} · Paralelo {{ cobertura.paralelo }}</h3>
+              <h4>Disponibilidad de datos para el escenario provisional T1 + T2 → T3</h4>
+              {% if cobertura.disponibilidad_t3 %}
+                <ul>
+                  <li>Filas con T1 y T2 numéricas: {{ cobertura.disponibilidad_t3.filas_con_t1_t2_numericas }}</li>
+                  <li>Filas con T1, T2 y T3 numéricas: {{ cobertura.disponibilidad_t3.filas_con_t1_t2_t3_numericas }}</li>
+                  <li>Inscripciones únicas con T1 y T2 utilizables: {{ cobertura.disponibilidad_t3.con_t1_t2 }}</li>
+                  <li>De esas inscripciones, con T3 utilizable: {{ cobertura.disponibilidad_t3.con_t1_t2_t3 }} (aptas para exportación)</li>
+                </ul>
+              {% else %}
+                <p>T2 y T3 no disponibles en esta vista previa</p>
+              {% endif %}
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Periodo</th><th scope="col">Códigos únicos del archivo</th>
+                    <th scope="col">Códigos con nota utilizable</th><th scope="col">Celdas vacías</th>
+                    <th scope="col">Fórmulas sin resultado almacenado</th><th scope="col">Valores no numéricos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for periodo in cobertura.periodos %}
+                    <tr>
+                      <th scope="row">{{ periodo.periodo }}</th><td>{{ periodo.codigos_unicos }}</td>
+                      <td>{{ periodo.utilizables }}</td><td>{{ periodo.vacias }}</td>
+                      <td>{{ periodo.formulas_sin_resultado }}</td><td>{{ periodo.no_numericas }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              <ul>
+                <li>Filas con vínculo pendiente por falta de código interno ({{ cobertura.filas_sin_codigo }})</li>
+                <li>Códigos duplicados ({{ cobertura.codigos_duplicados }})</li>
+                <li>Códigos sin inscripción en la gestión y el curso indicados ({{ cobertura.codigos_con_problemas_de_inscripcion }})</li>
+              </ul>
+              {% if cobertura.codigos %}
+                <details>
+                  <summary>Ver códigos internos únicos</summary>
+                  <ul>
+                    {% for codigo in cobertura.codigos %}<li>{{ codigo }}</li>{% endfor %}
+                  </ul>
+                </details>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if resultado.incidencias %}
+        <h2>Incidencias</h2>
+        <table>
+          <thead><tr><th scope="col">Archivo</th><th scope="col">Hoja</th><th scope="col">Fila o celda</th><th scope="col">Motivo</th></tr></thead>
+          <tbody>
+            {% for hoja, ubicacion, motivo in resultado.incidencias %}
+              <tr><td>{{ resultado.archivo }}</td><td>{{ hoja }}</td><td>{{ ubicacion }}</td><td>{{ motivo }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      {% if resultado.filas %}
+        <h2>Notas de Matemática</h2>
+        <p>La escala definitiva de notas está pendiente de confirmación.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Hoja</th><th scope="col">Fila</th><th scope="col">Gestión</th>
+              <th scope="col">Grado</th><th scope="col">Paralelo</th><th scope="col">Código interno</th>
+              <th scope="col">Periodo</th><th scope="col">Nota</th><th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fila in resultado.filas %}
+              <tr>
+                <td>{{ fila.hoja }}</td><td>{{ fila.numero }}</td><td>{{ fila.gestion }}</td>
+                <td>{{ fila.grado }}</td><td>{{ fila.paralelo }}</td>
+                <td>{{ fila.codigo|default:"—" }}</td><td>{{ fila.periodo }}</td>
+                <td>{{ fila.nota|default_if_none:"—" }}</td><td>{{ fila.estado }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% endblock %}

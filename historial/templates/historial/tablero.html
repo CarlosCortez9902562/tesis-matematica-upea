@@ -1,0 +1,158 @@
+{% extends 'historial/base.html' %}
+{% load l10n %}
+{% block content %}
+<header class="cabecera">
+<div>
+<p class="sobretexto">Matemática · Secundaria</p>
+<h1>Seguimiento del curso</h1>
+<p>Historial y seguimiento, alertas de demostración y diagnóstico por contenido.</p>
+</div>
+<a class="boton primario" href="{% url 'historial:cargar' %}?{{ filtros_url }}">Cargar notas</a>
+</header>
+<section class="panel seleccion-panel">
+<form method="get" class="filtros sin-borde">{{ form.non_field_errors }}
+{% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<div class="campo">
+<label for="busqueda">Código del estudiante</label>
+<input id="busqueda" name="q" value="{{ busqueda }}" placeholder="Buscar código">
+</div>
+<div class="campo">
+<label for="trimestre">Resumen por trimestre</label>
+<select id="trimestre" name="trimestre">
+<option value="1" {% if trimestre == '1' %}selected{% endif %}>Primer trimestre</option>
+<option value="2" {% if trimestre == '2' %}selected{% endif %}>Segundo trimestre</option>
+<option value="3" {% if trimestre == '3' %}selected{% endif %}>Tercer trimestre</option>
+</select>
+</div>
+<label class="casilla">
+<input type="checkbox" name="retirados" value="1" {% if incluir_retirados %}checked{% endif %}> Incluir retirados</label>
+<button class="boton secundario" type="submit">Consultar</button>
+</form>
+{% if seleccion %}<div class="acciones-curso">
+<span class="etiqueta">{{ seleccion.colegio.nombre }} · {{ seleccion.grado }}.º {{ seleccion.paralelo }} · {{ seleccion.gestion }}</span>
+<a href="{% url 'historial:plantilla' %}?{{ filtros_url }}">Descargar planilla de este curso</a>{% if seleccion.colegio.es_demostracion and seleccion.colegio.codigo == 'DEMO-INTEGRADA' and seleccion.gestion == 2026 and seleccion.grado >= 4 %}<a href="{% url 'historial:plantilla' %}?{{ filtros_url }}&amp;ejemplo=1">Excel ficticio del curso</a>{% endif %}{% if perms.historial.view_documento %}<a href="{% url 'historial:documentos' seleccion.colegio.pk %}">Entrevistas, encuestas y anexos</a>{% endif %}</div>{% endif %}
+</section>
+<div class="resumen">
+<a class="tarjeta {% if estado == 'todos' %}seleccionada{% endif %}" href="?{{ filtros_url }}&amp;estado=todos">
+<span>Estudiantes del curso</span>
+<strong>{{ total }}</strong>
+<small>Ver toda la selección</small>
+</a>
+<a class="tarjeta alerta {% if estado == 'alerta' %}seleccionada{% endif %}" href="?{{ filtros_url }}&amp;estado=alerta">
+<span>Con alerta</span>
+<strong>{{ conteos.alerta }}</strong>
+<small>Revisión docente</small>
+</a>
+<a class="tarjeta {% if estado == 'sin_alerta' %}seleccionada{% endif %}" href="?{{ filtros_url }}&amp;estado=sin_alerta">
+<span>Bajo el corte de alerta</span>
+<strong>{{ conteos.sin_alerta }}</strong>
+<small>Consultar el seguimiento</small>
+</a>
+<a class="tarjeta {% if estado == 'pendiente' %}seleccionada{% endif %}" href="?{{ filtros_url }}&amp;estado=pendiente">
+<span>Cálculo pendiente</span>
+<strong>{{ conteos.pendiente }}</strong>
+<small>T1 o validación del modelo</small>
+</a>
+</div>
+<p class="ayuda cobertura">{{ con_t1 }} con T1 registrado · {{ sin_historial }} sin notas históricas · {{ retirados }} retirados registrados</p>
+{% if seleccion and not modelo_disponible %}<div class="mensaje warning">
+<strong>{% if mostrando_simulacion %}Porcentajes de simulación con un modelo entrenado con datos ficticios.{% else %}Predicción anual pendiente de validación.{% endif %}</strong> {% if cobertura_modelo and cobertura_modelo.total and not cobertura_modelo.bajos %}Hay {{ cobertura_modelo.total }} registros históricos con T1 y nota anual. Ninguno tiene nota anual inferior a 51. Para evaluar la regresión logística hacen falta casos de ambas clases.{% else %}Puedes consultar las notas, la trayectoria y los resultados del diagnóstico de este colegio.{% endif %}{% if simulacion_disponible %}<p>{% if mostrando_simulacion %}<a href="?{{ filtros_url }}&amp;simular=0">Ocultar simulación</a>{% else %}<a class="boton secundario" href="?{{ filtros_url }}&amp;simular=1">Ver porcentajes de simulación</a>{% endif %}</p>{% endif %}
+</div>{% endif %}
+<section class="panel">
+<h2>Indicadores de calificaciones registradas</h2>
+<p class="ayuda">Estudiantes de la vista actual. Cada cobertura se calcula sobre {{ filas|length }} estudiantes.</p>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Periodo</th>
+<th>Nota válida</th>
+<th>Base de estudiantes</th>
+<th>Cobertura</th>
+</tr>
+</thead>
+<tbody>{% for p in periodos %}<tr>
+<td>{{ p.nombre }}</td>
+<td>{{ p.validas }}</td>
+<td>{{ p.total }}</td>
+<td>{% if p.porcentaje != None %}{{ p.porcentaje|floatformat:1 }} %{% else %}Sin datos{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<p>{{ anuales_bajas }} con nota anual menor a 51 / {{ anuales_validas }} con anual válida{% if porcentaje_anual != None %} · {{ porcentaje_anual|floatformat:1 }} %{% endif %}</p>
+</section>
+<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<div>
+<h2>Estudiantes y alertas</h2>
+<p>{{ filas|length }} estudiantes en esta vista</p>
+</div>{% if corte != None %}<span class="etiqueta">{% if modelo_ficticio %}Modelo ficticio{% else %}Modelo institucional{% endif %} · Corte {{ corte|floatformat:0 }} %</span>{% endif %}</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Estudiante</th>
+<th>Situación</th>
+<th>T1 actual</th>
+<th>{% if mostrando_simulacion %}Riesgo anual simulado{% else %}Riesgo anual estimado{% endif %}</th>
+<th>Historial</th>
+<th>Diagnóstico del año</th>
+<th>Ficha</th>
+</tr>
+</thead>
+<tbody>
+{% for fila in filas %}<tr>
+<td>
+<a class="codigo" href="{% url 'historial:ficha' fila.registro.pk %}{% if mostrando_simulacion %}?simular=1{% endif %}">{{ fila.registro.alumno.codigo }}</a>
+</td>
+<td>{{ fila.registro.get_situacion_display }}</td>
+<td>{% if fila.registro.t1 != None %}{{ fila.registro.t1|floatformat:'-2' }} <small class="atenuado">/ 100</small>{% else %}Sin nota{% endif %}</td>
+<td>{% if mostrando_simulacion and fila.simulacion != None %}<strong>{{ fila.simulacion|floatformat:1 }} %</strong> <small>Simulación ficticia</small>{% elif fila.riesgo != None %}<strong>{{ fila.riesgo|floatformat:1 }} %</strong>
+<meter min="0" max="100" value="{{ fila.riesgo|unlocalize }}" aria-label="Riesgo estimado de {{ fila.registro.alumno.codigo }}">{{ fila.riesgo|floatformat:1 }} %</meter>
+<span class="estado {{ fila.estado }}">{{ fila.etiqueta }}</span>{% else %}<span class="estado pendiente">{{ fila.etiqueta }}</span>{% endif %}</td>
+<td>{{ fila.anios }} de 2 gestiones</td>
+<td>
+{% if fila.evaluados %}<span class="fortaleza-texto">{{ fila.fortalezas|length }} fortalezas</span>
+<br>{{ fila.refuerzos|length }} contenidos a reforzar{% else %}Diagnóstico pendiente{% endif %}</td>
+<td>
+<a class="enlace-ficha" href="{% url 'historial:ficha' fila.registro.pk %}{% if mostrando_simulacion %}?simular=1{% endif %}">Ver ficha →</a>
+</td>
+</tr>
+{% empty %}<tr>
+<td colspan="7" class="vacio">
+<h3>No hay estudiantes en esta vista</h3>
+<p>Selecciona el colegio, grado y paralelo, o cambia los filtros. Puedes cargar la planilla completa del curso.</p>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+{% if resumen_contenidos %}<section class="panel">
+<div class="panel-cabecera sin-relleno">
+<div>
+<h2>Contenidos del {{ seleccion.grado }}.º año</h2>
+<p>Diagnóstico del trimestre {{ trimestre }} · Estudiantes de la vista actual</p>
+</div>
+</div>
+<div class="contenidos-grid">{% for contenido in resumen_contenidos %}<article class="contenido-resumen">
+<span class="sobretexto">{{ contenido.codigo }}</span>
+<h3>{{ contenido.nombre }}</h3>
+<dl>
+<div>
+<dt>Fortaleza observada</dt>
+<dd>{{ contenido.fortaleza }}</dd>
+</div>
+<div>
+<dt>Para reforzar</dt>
+<dd>{{ contenido.reforzar }}</dd>
+</div>
+<div>
+<dt>Sin evaluar</dt>
+<dd>{{ contenido.pendiente }}</dd>
+</div>
+</dl>
+</article>{% endfor %}</div>
+<p class="ayuda">{{ fuente }}. Las fortalezas y los refuerzos corresponden a los puntajes del instrumento de demostración.</p>
+</section>{% endif %}
+{% if modelo_disponible %}<p class="nota-modelo">{% if modelo_ficticio %}La demostración estima{% else %}El modelo institucional estima{% endif %} el riesgo anual usando solo T1. El historial y el diagnóstico aportan información a la ficha. Un modelo que los utilice requiere entrenamiento y validación con registros autorizados.</p>{% endif %}
+{% endblock %}

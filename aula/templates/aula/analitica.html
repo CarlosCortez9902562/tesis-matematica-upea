@@ -1,0 +1,25 @@
+{% extends 'aula/base.html' %}{% load l10n %}{% block body %}
+{% if r %}<a href="/prediccion/">← Volver a la selección</a><h1>{{ r.alumno.codigo }}</h1>
+<p>{{ r.curso_unidad }}</p><div class="grid">{% include "aula/pronostico.html" %}<section><h2>Calificaciones oficiales</h2><div class="fila">{% include 'aula/notas.html' %}</div></section></div>{% include 'aula/historia.html' %}
+{% else %}
+<small>Matemática · Secundaria</small><h1>{% if pred %}Predicción académica{% else %}Estadísticas de rendimiento{% endif %}</h1>
+<section><form class="filtros">{% for key,n,opts,selected in filtros %}<label>{{ n }}<select name="{{ key }}"><option value="">Todos</option>{% for opt in opts %}<option {% if opt == selected %}selected{% endif %}>{{ opt }}</option>{% endfor %}</select></label>{% endfor %}
+{% if not pred %}<label>Periodo<select name="periodo">{% for k,n in periodos.items %}<option value="{{ k }}" {% if periodo == k %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>{% endif %}<label>Estudiante<input name="codigo" placeholder="Código" value="{{ codigo }}"></label><button>Aplicar</button></form></section>
+{% if pred %}<section><h2>Proyecciones por matrícula</h2><p>En violeta se muestran las estimaciones sobre 100. Abre el código para ver los niveles y el historial.</p>
+<div class="scroll"><table><thead><tr><th>Estudiante</th><th>Curso</th><th>T1 oficial</th><th>T2</th><th>T3</th><th>Nota final</th></tr></thead><tbody>{% for fila in filas %}<tr><td><a href="?registro={{ fila.pk }}">{{ fila.alumno.codigo }} →</a></td><td>{{ fila.curso_unidad.unidad.codigo }} · {{ fila.gestion }} · {{ fila.grado }}° {{ fila.paralelo }}</td><td>{{ fila.t1|default_if_none:"—" }}</td>{% for x in fila.paneles %}<td>{% if x.oficial != None %}{{ x.oficial }} oficial{% elif x.pronostico %}<span class="violeta">{{ x.pronostico.puntos|floatformat:1 }} · {{ x.nivel }}</span>{% else %}{{ x.motivo }}{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="6">Sin inscripciones activas.</td></tr>{% endfor %}</tbody></table></div></section>
+{% else %}
+<div class="grid"><section><small>{{ filas|length }} matrículas · Notas oficiales</small><h2>Evolución del promedio</h2>
+<svg viewBox="0 0 390 163" role="img" aria-label="Media de notas oficiales. Valores en la tabla siguiente.">
+<path d="M20 25H370 M20 75H370 M20 125H370" stroke="#dddfe6" stroke-dasharray="5 4"/>
+{% localize off %}{% for a,b in tramos %}<line x1="{{ a.0 }}" y1="{{ a.1 }}" x2="{{ b.0 }}" y2="{{ b.1 }}" stroke="#554bc7" stroke-width="3"/>{% endfor %}
+{% for x,y,n,m in puntos %}<text x="{{ x }}" y="152" text-anchor="middle">{{ n }}</text>{% if y != None %}<circle cx="{{ x }}" cy="{{ y }}" r="6" fill="#5049b8"/><text x="{{ x }}" y="{{ y|add:-12 }}" text-anchor="middle">{{ m }}</text>{% endif %}{% endfor %}{% endlocalize %}</svg>
+<div class="scroll"><table><tr><th>Corte</th><th>Media</th><th>Notas</th><th>Faltan</th></tr>{% for n,m,v,f in serie %}<tr><td>{{ n }}</td><td>{{ m|default_if_none:"—" }}</td><td>{{ v }}</td><td>{{ f }}</td></tr>{% endfor %}</table></div></section>
+<section><small>{{ actual }} · Logro observado</small><h2>Distribución de niveles</h2>
+<div class="anillo" style="background:conic-gradient({{ anillo }})"><b>{{ total }}<small>Notas</small></b></div>
+<div class="grid">{% for k,v,color in niveles %}<div class="leyenda"><i style="background:{{ color }}"></i>{{ k }} <b>{{ v }}</b></div>{% endfor %}</div>
+<p>ED &lt; 51 · DA desde 51 · DO desde 69 · DP desde 85. Cada nota válida cuenta una vez. Los vacíos quedan fuera del promedio.</p></section></div>
+<div class="grid"><section><small>{{ actual }}</small><h2>Promedio por curso</h2>{% for n,m,v,f in grupos %}<article>{{ n }}<progress max="100" value="{{ m|default_if_none:0|unlocalize }}"></progress><b>{{ m|default_if_none:"—" }}</b> · {{ v }} notas · {{ f }} faltantes</article>{% empty %}Sin registros.{% endfor %}</section>
+<section><small>{{ actual }} · Puntajes observados</small><h2>¿Qué temas revisar?</h2>
+{% for t,m,v,n in areas %}<article>{{ t }}<progress max="100" value="{{ m|unlocalize }}"></progress><b>{{ m }} %</b> · {{ v }} matrículas · {{ n }} ejercicios</article>{% empty %}Aún no hay ejercicios puntuados.{% endfor %}<p class="meta">Se promedian porcentajes por matrícula y luego por tema, de menor a mayor. Anual reúne todos los ejercicios. Al filtrar un tema se incluyen solo matrículas con esa evidencia. Las notas globales se muestran aparte.</p></section></div>
+<section><h2>Detalle de la selección</h2>{% for a in filas %}<article class="fila"><a href="{% if es_docente %}/ficha/{{ a.pk }}/#apoyo{% else %}/prediccion/?registro={{ a.pk }}{% endif %}">{{ a.alumno.codigo }} · {{ a.gestion }} →</a>{% include 'aula/notas.html' with r=a %}</article>{% endfor %}</section>
+{% endif %}{% endif %}{% endblock %}

@@ -1,0 +1,157 @@
+{
+  "unidad": "MUESTRA",
+  "ficticio": true,
+  "prueba": 2025,
+  "predictor": "T1",
+  "objetivo": "T2",
+  "niveles": [
+    "ED",
+    "DA",
+    "DO",
+    "DP"
+  ],
+  "decision": "argmax",
+  "distribucion": {
+    "ajuste": [
+      122,
+      87,
+      93,
+      98
+    ],
+    "reserva": [
+      108,
+      112,
+      87,
+      93
+    ]
+  },
+  "convergencia": true,
+  "media": 64.8825,
+  "escala": 21.88021237899669,
+  "beta": 2.6898190501333077,
+  "cortes": [
+    -1.8126166896679146,
+    0.34301833288880035,
+    2.4928270540331776
+  ],
+  "excluidos_por_codigo": 0,
+  "statsmodels": "0.15.0",
+  "sklearn": "1.8.0",
+  "metricas": {
+    "ordinal": {
+      "n": 400,
+      "exactitud": 0.6175,
+      "f1_macro": 0.6060683548538669,
+      "error_niveles": 0.4375,
+      "kappa_cuadratico": 0.7868441358024691,
+      "confusion": [
+        [
+          96,
+          11,
+          1,
+          0
+        ],
+        [
+          33,
+          42,
+          29,
+          8
+        ],
+        [
+          6,
+          21,
+          45,
+          15
+        ],
+        [
+          1,
+          5,
+          23,
+          64
+        ]
+      ]
+    },
+    "persistencia": {
+      "n": 400,
+      "exactitud": 0.625,
+      "f1_macro": 0.6191609252115597,
+      "error_niveles": 0.42,
+      "kappa_cuadratico": 0.7956399890875723,
+      "confusion": [
+        [
+          92,
+          15,
+          1,
+          0
+        ],
+        [
+          27,
+          50,
+          29,
+          6
+        ],
+        [
+          4,
+          23,
+          45,
+          15
+        ],
+        [
+          1,
+          5,
+          24,
+          63
+        ]
+      ]
+    },
+    "multinomial": {
+      "n": 400,
+      "exactitud": 0.5975,
+      "f1_macro": 0.5765160759432457,
+      "error_niveles": 0.475,
+      "kappa_cuadratico": 0.7701519295745513,
+      "confusion": [
+        [
+          97,
+          10,
+          1,
+          0
+        ],
+        [
+          39,
+          36,
+          25,
+          12
+        ],
+        [
+          9,
+          18,
+          38,
+          22
+        ],
+        [
+          1,
+          5,
+          19,
+          68
+        ]
+      ]
+    }
+  },
+  "pareadas": {
+    "persistencia": {
+      "solo_ordinal": 5,
+      "solo_comparador": 8,
+      "ambos": 242,
+      "ninguno": 145
+    },
+    "multinomial": {
+      "solo_ordinal": 13,
+      "solo_comparador": 5,
+      "ambos": 234,
+      "ninguno": 148
+    }
+  },
+  "version": "OL1-c806739a752c",
+  "fecha": "2026-12-16T10:11:33.271232+00:00"
+}

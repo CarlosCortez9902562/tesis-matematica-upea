@@ -1,0 +1,16 @@
+test_decision_niveles (aula.test_analisis.Ajuste.test_decision_niveles) ... ok
+test_particion (aula.test_analisis.Ajuste.test_particion) ... ok
+test_adicionales_y_categoria (aula.test_mediana_pura.CotejoNotas.test_adicionales_y_categoria) ... ok
+test_ausencia (aula.test_mediana_pura.CotejoNotas.test_ausencia) ... ok
+test_cero (aula.test_mediana_pura.CotejoNotas.test_cero) ... ok
+test_identidad (aula.test_mediana_pura.CotejoNotas.test_identidad) ... ok
+test_no_reconstruye_nota (aula.test_mediana_pura.CotejoNotas.test_no_reconstruye_nota) ... ok
+test_diferente_moda (aula.test_mediana_pura.Mediana.test_diferente_moda) ... ok
+test_empate (aula.test_mediana_pura.Mediana.test_empate) ... ok
+test_invalida (aula.test_mediana_pura.Mediana.test_invalida) ... ok
+test_versiones (aula.test_mediana_pura.Mediana.test_versiones) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.684s
+
+OK

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" fill="none" stroke="#222342" stroke-width="3" stroke-linejoin="round">
+<defs><pattern id="cuadricula" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#ada6e9" stroke-width="1"/></pattern></defs>
+<circle cx="235" cy="128" r="116" fill="#bcb1ff"/><circle cx="235" cy="128" r="116" fill="url(#cuadricula)" stroke="none"/>
+<path d="M60 156H438m-10-8 10 8-10 8M231 214V6m-8 10 8-10 8 10"/>
+<path d="M108 17q110 308 236 1" stroke-width="5"/>
+<circle cx="175" cy="139" r="8" fill="#fff"/><circle cx="298" cy="115" r="8" fill="#fff"/>
+<path d="M46 181l51-89 53 89z" fill="#ffbd58"/><path d="M46 181l65-22-14-67m14 67 39 22"/>
+<g transform="translate(348 79) rotate(12)"><path d="M0 28 40 4l47 22v60l-41 27L0 89Z" fill="#44c7a3"/><path d="M0 28l46 23 41-25v60l-41 27V51" fill="#20927a"/><path d="M0 28 40 4l47 22-41 25Z" fill="#b8f6d5"/></g>
+<path d="m50 18 7 19 19 6-19 7-7 19-6-19-19-7 19-6ZM404 7l6 14 15 6-15 6-6 14-5-14-15-6 15-6Z" fill="#fff"/>
+<circle cx="324" cy="192" r="13" fill="#fb7252"/><path d="M78 66 294 24M91 54l-13 12 17 5" stroke-dasharray="5 6"/>
+</svg>

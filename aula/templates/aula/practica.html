@@ -1,0 +1,10 @@
+{% extends 'aula/base.html' %}{% block body %}<div class="movil">
+{% if t %}<a href="/practica/">← Mis prácticas</a><section><small>{{ t.estado }} · {{ t.registro.grado }}.º {{ t.registro.paralelo }}</small><h1>{{ t.tema }}</h1>
+<p>{{ t.decision }}</p><div class="guia">{{ t.ejercicio|linebreaks }}</div>
+{% if t.enviada %}<h2>Mi respuesta</h2>{{ t.respuesta|linebreaks }}<p>Enviada el {{ t.enviada }}</p>
+{% if t.revisada %}<h2>Respuesta de tu docente</h2>{{ t.devolucion|linebreaks }}<p>{{ t.revisada }}</p>{% else %}Tu docente revisará tu procedimiento.{% endif %}
+{% else %}<form method="post">{% csrf_token %}<label>Explica cómo lo resolviste<textarea name="respuesta" maxlength="2500" required rows="6"></textarea></label><button>Enviar a mi docente</button></form>{% endif %}</section>
+{% else %}<small>Mis prácticas</small><h1>¿Qué me toca practicar hoy?</h1>
+<label>{{ listas }} de {{ total }} actividades entregadas<progress value="{{ listas }}" max="{{ total|default:1 }}"></progress></label>
+{% for t in tareas %}<section><span class="chip">{{ t.estado }}</span><h2>{{ t.tema }}</h2><p>{{ t.decision }}</p><a class="btn" href="{% url 'resolver' t.pk %}">{% if t.revisada %}Leer devolución{% elif t.enviada %}Ver mi entrega{% else %}Empezar práctica{% endif %} →</a></section>{% empty %}<section>Tu docente todavía no te asignó actividades.</section>{% endfor %}
+{% endif %}</div>{% endblock %}

@@ -1,0 +1,9 @@
+<section class="pronostico" id="predicciones"><h2>Predicción académica</h2>
+<div class="tabs" role="group" aria-label="Periodo estimado">{% for x in r.paneles %}<button type="button" data-panel="{{ x.destino }}" aria-controls="{{ x.destino }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ x.titulo }}</button>{% endfor %}</div>
+{% for x in r.paneles %}<div id="{{ x.destino }}" {% if not forloop.first %}hidden{% endif %}>
+{% if x.oficial != None %}<p class="chip">Nota oficial de {{ x.titulo }} · {{ x.oficial }} / 100</p>{% endif %}
+{% with p=x.pronostico %}{% if p and x.oficial == None %}<div class="fila lectura">{% if p.puntos != None %}<div><small>Nota estimada</small><strong>{{ p.puntos|floatformat:1 }}</strong> / 100</div>{% endif %}{% if x.nivel %}<div><small>Nivel estimado ({% if x.regla == "mediana" %}mediana ordinal{% else %}máxima probabilidad{% endif %})</small><strong>{{ x.nivel }}</strong></div>{% endif %}</div>
+{% for k,n,p,width in x.barras %}<div class="barra"><span>{{ n }}</span><div><i style="width:{{ width }}%"></i></div><b>{{ p|floatformat:2 }} %</b></div>{% empty %}<p>Sin evaluación ordinal suficiente.</p>{% endfor %}
+<p class="meta">Cálculo del {{ p.fecha|date:"d/m/Y H:i" }} · {{ p.version.datos.version }}<br>T1 {{ p.entradas.0 }}{% if not p.entradas %}{{ p.t1 }}{% endif %}{% if p.corte == 2 %} · T2 {{ p.entradas.1 }}{% endif %}</p>
+<p>La estimación puede cambiar. Revisa tus ejercicios para decidir qué practicar.</p>
+{% elif x.oficial == None %}<h3>Predicción no disponible</h3><p>{{ x.motivo }} · Puedes seguir trabajando con las prácticas.</p>{% endif %}{% endwith %}</div>{% endfor %}</section>

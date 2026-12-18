@@ -1,0 +1,4 @@
+{% extends 'aula/base.html' %}{% block body %}<div class="movil"><h1>Mi perfil</h1><section>
+<div class="fila">{% if p.foto %}<img class="avatar" src="/avatar/" alt="Mi foto">{% else %}<div class="avatar">{{ letras }}</div>{% endif %}<div><small>Nombre oficial</small><h2>{{ user.first_name|default:user.username }}</h2>{{ user.alumno.codigo }}</div></div>
+<p>Si necesitas corregir tu nombre, comunícate con administración.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_div }}<button>Guardar perfil</button></form></section></div>{% endblock %}

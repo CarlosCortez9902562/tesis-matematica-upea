@@ -1,0 +1,30 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<h1>{{ titulo }}</h1>
+<p>Entrega la clave temporal al titular mediante el canal autorizado. Se solicita cambiarla al ingresar.</p>
+</div>
+</header>
+<section class="panel tabla-panel">
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Perfil</th>
+<th>Usuario</th>
+<th>Clave temporal de entrega</th>
+</tr>
+</thead>
+<tbody>{% for entrega in entregas %}<tr>
+<td>{{ entrega.codigo }}</td>
+<td>{{ entrega.perfil }}</td>
+<td>{{ entrega.usuario }}</td>
+<td class="secreto">{{ entrega.clave }}</td>
+</tr>{% empty %}<tr>
+<td colspan="4">Las cuentas existentes conservaron sus credenciales.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+<p>Esta entrega inicial se muestra en esta respuesta. El administrador puede restablecer una clave desde Cuentas.</p>
+<a class="boton primario" href="{% if volver %}{{ volver }}{% else %}{% url 'cuentas:academico' %}{% endif %}">Continuar</a>{% endblock %}

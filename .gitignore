@@ -1,0 +1,42 @@
+# Entorno virtual
+venv/
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+
+# Configuración privada
+.env
+.env.*
+!.env.example
+
+# Base de datos local de Django
+db.sqlite3
+db.sqlite3-journal
+demo.sqlite3
+demo.sqlite3-journal
+
+# Registros de ejecución
+*.log
+
+# Adjuntos privados de los colegios
+archivos_privados/
+
+/ESTUDIANTES/
+*.zip
+*.rar
+/link.txt
+
+.venv/
+*.sqlite3*
+*.db
+privado/
+modelos_institucionales/
+*.xlsx
+*.csv
+*.xls
+*.bak
+
+# Salidas de la demostración en línea
+/staticfiles/
+/demo_archivos/

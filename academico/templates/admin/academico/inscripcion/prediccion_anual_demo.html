@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{{ lista_url }}">Inscripciones</a> › Predicción anual de Matemática
+  </div>
+{% endblock %}
+
+{% block content %}
+  <p><strong>Demostración técnica con datos ficticios</strong></p>
+  {% if not modelo_disponible %}
+    <p role="status">Predicción pendiente</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row"><input type="submit" value="Consultar probabilidad"></div>
+  </form>
+  {% if prediccion %}
+    <h2>Resultado de la demostración</h2>
+    <p>Probabilidad estimada de obtener una nota anual inferior a 51:
+      <strong>{{ prediccion.porcentaje|floatformat:2 }} %</strong></p>
+    {% if prediccion.alcanza_corte %}
+      <p>Alcanza el corte de alerta de la demo ({{ prediccion.corte_porcentaje|floatformat:0 }} %).</p>
+    {% else %}
+      <p>Por debajo del corte de alerta de la demo ({{ prediccion.corte_porcentaje|floatformat:0 }} %).</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

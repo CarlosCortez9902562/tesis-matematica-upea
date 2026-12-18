@@ -1,0 +1,121 @@
+{% extends 'historial/base.html' %}{% load l10n %}{% block content %}<header class="cabecera">
+<div>
+<p class="sobretexto">Matemática · Herramientas</p>
+<h1>{{ titulo }}</h1>
+<p>Selecciona un curso autorizado para consultar los archivos institucionales.</p>
+</div>
+</header>
+<section class="panel formulario-panel">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}{{ form.as_p }}{% if simulacion %}<h2>Simulación con T1</h2>{{ nota_form.as_p }}<button class="boton primario" name="accion" value="simular">Consultar predicción</button>{% endif %}<button class="boton secundario" formnovalidate name="accion" value="previsualizar">Revisar boletín o centralizador</button>
+</form>
+<p class="ayuda">CENTRALIZADOR de 2024, BOLETIN de 2025–2026 y hojas CZ compatibles. Se consulta el curso seleccionado. La vista previa genera una consulta de lectura.</p>
+</section>{% if curso %}<section class="panel">
+<h2>{{ curso.unidad.nombre }} · {{ curso.codigo }}</h2>
+<p>
+<strong>Gestión escolar de la consulta {{ curso.gestion.anio }}</strong> · {{ curso.curso }}</p>{% if simulacion %}{% if habilitado %}<p class="etiqueta">Demostración con datos ficticios</p>
+<p>Gestión de entrenamiento del modelo {{ modelo.gestion_entrenamiento }} · Corte de alerta {{ corte|floatformat:0 }} %</p>{% if prediccion %}<strong class="riesgo-grande">{{ prediccion.porcentaje|floatformat:2 }} %</strong>
+<p>{% if prediccion.alcanza_corte %}Alcanza el corte de alerta{% else %}Por debajo del corte de alerta{% endif %}. Resultado anticipado anual menor a 51 puntos.</p>{% endif %}{% else %}<p class="mensaje warning">Predicción pendiente de validación</p>{% endif %}{% endif %}</section>{% endif %}
+{% for resultado in resultados %}<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<div>
+<h2>{{ resultado.archivo }}</h2>
+<p>Archivo en vista previa · {{ curso.codigo }} · {{ curso.gestion.anio }}</p>
+</div>
+</div>{% if resultado.resumen_hojas %}<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Hoja</th>
+<th>Filas</th>
+<th>Válidas</th>
+<th>Pendientes de vínculo</th>
+<th>Con error</th>
+</tr>
+</thead>
+<tbody>{% for hoja,resumen in resultado.resumen_hojas.items %}<tr>
+<td>{{ hoja }}</td>
+<td>{{ resumen.total }}</td>
+<td>{{ resumen.validas }}</td>
+<td>{{ resumen.pendientes }}</td>
+<td>{{ resumen.con_error }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>{% endif %}
+{% for cobertura in resultado.coberturas %}<div class="panel-cabecera">
+<h3>Cobertura del archivo · {{ cobertura.grado }}.º {{ cobertura.paralelo }} · {{ cobertura.gestion }}</h3>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Periodo</th>
+<th>Utilizables</th>
+<th>Base de códigos únicos</th>
+<th>Vacías</th>
+<th>Fórmulas sin resultado</th>
+<th>No numéricas</th>
+</tr>
+</thead>
+<tbody>{% for periodo in cobertura.periodos %}<tr>
+<td>{{ periodo.periodo }}</td>
+<td>{{ periodo.utilizables }}</td>
+<td>{{ periodo.codigos_unicos }}</td>
+<td>{{ periodo.vacias }}</td>
+<td>{{ periodo.formulas_sin_resultado }}</td>
+<td>{{ periodo.no_numericas }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<p class="ayuda">Filas sin código {{ cobertura.filas_sin_codigo }} · Códigos duplicados {{ cobertura.codigos_duplicados }} · Incidencias de inscripción {{ cobertura.codigos_con_problemas_de_inscripcion }}</p>{% endfor %}
+{% if resultado.incidencias %}<div class="panel-cabecera">
+<h3>Incidencias por fila</h3>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Hoja</th>
+<th>Fila o celda</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>{% for hoja,ubicacion,motivo in resultado.incidencias %}<tr>
+<td>{{ hoja }}</td>
+<td>{{ ubicacion }}</td>
+<td>{{ motivo }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>{% endif %}
+{% if resultado.filas %}<div class="panel-cabecera">
+<h3>Notas extraídas</h3>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Hoja</th>
+<th>Fila</th>
+<th>Código</th>
+<th>Periodo</th>
+<th>Nota</th>
+<th>Estado</th>
+<th>Consulta</th>
+</tr>
+</thead>
+<tbody>{% for fila in resultado.filas %}<tr>
+<td>{{ fila.hoja }}</td>
+<td>{{ fila.numero }}</td>
+<td>{{ fila.codigo|default:'Pendiente' }}</td>
+<td>{{ fila.periodo }}</td>
+<td>{{ fila.nota|default_if_none:'Sin nota' }}</td>
+<td>{{ fila.estado }}</td>
+<td>{% if fila.periodo == 'T1' and fila.estado == 'Válida' %}<form method="post" action="{% url 'cuentas:prediccion' %}">{% csrf_token %}<input type="hidden" name="curso" value="{{ curso.pk }}">
+<input type="hidden" name="origen" value="archivo"><input type="hidden" name="archivo_demo" value="{% if form.archivo_demo.value %}1{% endif %}"><input type="hidden" name="t1" value="{{ fila.nota|unlocalize }}">
+<button class="enlace-boton" name="accion" value="simular">Usar T1 en la consulta</button>
+</form>{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>{% endif %}
+{% if resultado.csv_t3 %}<div class="confirmacion">
+<a href="data:text/csv;charset=utf-8;base64,{{ resultado.csv_t3 }}" download="piloto_trimestral_autorizado.csv">Descargar casos completos del piloto trimestral T1 + T2 → T3</a>
+</div>{% endif %}</section>{% endfor %}{% endblock %}

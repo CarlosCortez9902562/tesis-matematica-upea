@@ -1,0 +1,25 @@
+{% extends 'academico/seguimiento/base.html' %}
+{% block title %}Cargar notas · Matemática{% endblock %}
+{% block content %}
+<header class="cabecera"><div><p class="sobretexto">Preparación de datos</p><h1>Cargar notas</h1><p>Revisa la planilla y confirma los registros antes de incorporarlos al tablero.</p></div><a class="boton secundario" href="{% url 'seguimiento:ejemplo' %}">Descargar ejemplo de 4.º A</a></header>
+<section class="panel carga-panel">
+  <h2>Planilla de demostración</h2>
+  <p>El ejemplo contiene 12 estudiantes de 4.º A, gestión 2026, sus notas, seis puntajes diagnósticos y tres respuestas de encuesta. Las hojas adicionales incluyen las preguntas y las instrucciones.</p>
+  <form method="post" enctype="multipart/form-data" class="form-carga">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="filtros sin-borde">{% for field in form %}<div class="campo {% if field.name == 'archivo' %}campo-archivo{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    <button class="boton primario" type="submit">Revisar archivo</button>
+  </form>
+  <p class="ayuda">XLSX de hasta 5 MB · Máximo 500 estudiantes · Solo códigos DEMO- inscritos en la selección</p>
+</section>
+{% if previa %}
+<section class="panel tabla-panel">
+  <div class="panel-cabecera"><div><h2>Vista previa</h2><p>{{ previa.archivo }} · {{ previa.filas|length }} filas válidas · {{ previa.incidencias|length }} incidencias</p></div></div>
+  {% if previa.incidencias %}<div class="mensaje error"><strong>Corrige las incidencias para confirmar la carga.</strong><ul>{% for incidencia in previa.incidencias %}<li>Fila {{ incidencia.fila }}. {{ incidencia.mensaje }}</li>{% endfor %}</ul></div>{% endif %}
+  <div class="tabla-scroll"><table><thead><tr><th>Fila</th><th>Código</th><th>T1</th><th>T2</th><th>T3</th><th>Anual</th><th>Acción al confirmar</th></tr></thead><tbody>
+  {% for fila in previa.filas %}<tr><td>{{ fila.numero }}</td><td class="codigo">{{ fila.codigo }}</td><td>{{ fila.datos.t1|default_if_none:'Sin nota' }}</td><td>{{ fila.datos.t2|default_if_none:'Sin nota' }}</td><td>{{ fila.datos.t3|default_if_none:'Sin nota' }}</td><td>{{ fila.datos.anual|default_if_none:'Sin nota' }}</td><td>{{ fila.accion }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if previa.filas and not previa.incidencias %}<div class="confirmacion"><p>Al actualizar una fila, sus valores se sustituyen por los del archivo, incluidos los vacíos. Volver a cargar valores idénticos conserva el registro existente.</p><form method="post">{% csrf_token %}<input type="hidden" name="accion" value="confirmar"><input type="hidden" name="token" value="{{ token }}"><button class="boton primario" type="submit">Confirmar carga y ver tablero</button></form></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

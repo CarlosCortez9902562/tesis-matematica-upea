@@ -1,0 +1,19 @@
+{% extends 'aula/base.html' %}{% block body %}
+<a href="{% url 'curso' c.pk %}">← Volver al curso</a>
+<div class="titulo"><div><small>{{ c.unidad.nombre }} · {{ r.gestion }} · {{ r.grado }}.º {{ r.paralelo }}</small><h1>{{ r.alumno.codigo }}</h1>{{ r.alumno.cuenta.first_name }}</div><span class="chip">{{ r.estado }}</span></div>
+<div class="fila saltos"><a href="#predicciones">Predicción académica</a><a href="#notas">Calificaciones</a><a href="#apoyo">Acompañamiento</a><a href="#historial">Historial</a></div><div class="grid">{% include 'aula/pronostico.html' %}<section id="notas"><h2>Calificaciones</h2><form method="post">{% csrf_token %}<div class="grid">{{ form.as_div }}</div><button name="op" value="nota">Guardar notas</button></form>
+{% if r.real %}<p>T2 observado · {{ r.real }}</p>{% endif %}
+<details><summary>Historial de cambios</summary>{% for a in r.cambios_t2.all %}<p>{{ a.fecha }} · {{ a.autor }} · {% if a.lote_id %}Excel {{ a.lote_id }}{% else %}Ficha{% endif %} · {{ a.antes }} → {{ a.despues }} · {{ a.motivo }}</p>{% empty %}Sin correcciones.{% endfor %}</details></section></div>
+{% include 'aula/puntuar.html' %}<h2 id="apoyo">Acompañamiento</h2><div class="grid"><section><small>01 · Observación</small><h2>Evidencia por tema</h2>
+<form method="post">{% csrf_token %}{% include 'aula/temas.html' %}<label>¿Qué observaste?<textarea name="detalle" required maxlength="1200" placeholder="Describe el procedimiento o la dificultad concreta."></textarea></label><button name="op" value="evidencia">Registrar evidencia</button></form>
+{% for e in r.evidencias.all %}<article><strong>{{ e.tema }}</strong><p>{{ e.detalle }}</p>{{ e.fecha }} · {{ e.docente }}</article>{% endfor %}</section>
+<section><small>02 · Decisión docente</small><h2>Asignar una práctica</h2>
+<form method="post">{% csrf_token %}<label>Base de la actividad<select name="evidencia"><option value="">Diagnóstico sin evidencia previa</option>{% for e in r.evidencias.all %}<option value="{{ e.pk }}">{{ e.tema }} · {% if e.puntaje.ajustes.exists %}Original corregido · {% endif %}{{ e.detalle|truncatechars:40 }}</option>{% endfor %}</select></label>
+{% include 'aula/temas.html' with diagnostico=True %}
+<label>Objetivo de la práctica<input required name="decision" maxlength="200"></label><label>Ejercicio e indicaciones<textarea name="ejercicio" maxlength="2000" required></textarea></label><button name="op" value="tarea">Asignar actividad</button></form></section></div>
+<section><small>03 · Seguimiento</small><h2>Entregas y devoluciones</h2>{% for t in tareas %}<article><span class="chip">{{ t.estado }}</span><h3>{{ t.tema }} · {% if t.evidencia %}Refuerzo{% else %}Diagnóstico{% endif %}</h3>
+{% if t.evidencia %}<p>Evidencia · {{ t.evidencia.detalle }}</p>{% endif %}{{ t.decision }}{{ t.ejercicio|linebreaks }}
+{% if t.enviada %}<b>Entrega · {{ t.enviada }}</b>{{ t.respuesta|linebreaks }}
+{% if t.revisada %}<b>Devolución · {{ t.revisada }} · {{ t.revisor }}</b>{{ t.devolucion|linebreaks }}{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="tarea" value="{{ t.pk }}"><label>Retroalimentación<textarea name="devolucion" maxlength="1600" required></textarea></label><button name="op" value="revisar">Devolver y cerrar</button></form>{% endif %}{% endif %}</article>{% empty %}<p>No hay prácticas asignadas.</p>{% endfor %}</section>
+{% include 'aula/historia.html' %}{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'aula/base.html' %}{% block body %}<a href="/curso/{{ c.pk }}/">← Volver al curso</a><h1>Unidades y puntajes</h1><p>{{ c }}</p>
+<div class="grid"><section><h2>Registrar avance</h2><form method="post">{% csrf_token %}<label>Tema<select name="tema">{% for t,n,fecha in temario %}<option value="{{ t }}">T{{ n }} · {{ t }}</option>{% endfor %}</select></label><label>Fecha<input type="date" name="fecha" required></label><button>Marcar como avanzado</button></form>{% include 'aula/avance.html' %}</section>
+<section><h2>Puntajes por tema</h2><p>Usa una fila por estudiante, fecha y tema. Puedes repetir el código para otro ejercicio. Las filas con solo el código se omiten.</p><a class="btn" href="?excel=1">Descargar Excel de unidades</a>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<label>Planilla completada<input type="file" name="libro" accept=".xlsx" required></label><button>Revisar puntajes</button></form>
+{% if lote %}<h3>Vista previa</h3>{% for e in lote.errores %}<p class="error">{{ e }}</p>{% endfor %}
+{% for a in lote.filas %}<article>{{ a.codigo }} · {{ a.unidad.tema }} · {{ a.unidad.fecha }} · {{ a.unidad.obtenido }} de {{ a.unidad.maximo }} · Peso {{ a.unidad.peso|default:"—" }}</article>{% endfor %}
+{% if not lote.errores %}<form method="post">{% csrf_token %}<button name="lote" value="{{ lote.pk }}">Confirmar puntajes</button></form>{% endif %}{% endif %}</section></div>{% endblock %}

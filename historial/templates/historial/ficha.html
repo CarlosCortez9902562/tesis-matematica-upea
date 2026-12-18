@@ -1,0 +1,132 @@
+{% extends 'historial/base.html' %}
+{% load l10n %}
+{% block title %}{{ registro.alumno.codigo }} · Seguimiento{% endblock %}
+{% block content %}
+<a class="volver" href="{% url 'historial:tablero' %}?colegio={{ registro.alumno.colegio_id }}&amp;gestion={{ registro.gestion }}&amp;grado={{ registro.grado }}&amp;paralelo={{ registro.paralelo|urlencode }}">← Volver al curso</a>
+<header class="cabecera">
+<div>
+<p class="sobretexto">{{ registro.alumno.colegio.nombre }} · {{ registro.gestion }} · {{ registro.grado }}.º {{ registro.paralelo }}</p>
+<h1>{{ registro.alumno.codigo }}</h1>
+<p>{{ registro.get_situacion_display }} · {{ registro.observacion }}</p>
+</div>
+<span class="estado {{ fila.estado }}">{% if simulacion != None %}Simulación ficticia{% else %}{{ fila.etiqueta }}{% endif %}</span>
+</header>
+<div class="ficha-superior">
+<section class="panel riesgo-panel">
+<p class="sobretexto">Al cierre del primer trimestre</p>
+<h2>{% if simulacion != None %}Riesgo anual simulado{% else %}Riesgo de bajo rendimiento anual{% endif %}</h2>
+<strong class="riesgo-grande">{% if simulacion != None %}{{ simulacion|floatformat:1 }}<span> %</span>{% elif fila.riesgo != None %}{{ fila.riesgo|floatformat:1 }}<span> %</span>{% else %}Pendiente{% endif %}</strong>
+<p>T1 actual <strong>{{ registro.t1|default_if_none:'Sin nota disponible' }}</strong> · {{ fila.anios }} gestiones previas con notas</p>
+<p class="nota-modelo">{% if simulacion != None %}Simulación con una regresión logística entrenada con datos ficticios. Este porcentaje sirve para probar el cálculo y carece de validación para este estudiante.{% elif fila.riesgo != None %}{% if fila.modelo_ficticio %}Modelo de demostración entrenado con datos ficticios.{% else %}Modelo institucional evaluado con registros de esta unidad.{% endif %} Usa solo T1 para anticipar una nota anual inferior a 51. Corte de alerta {{ fila.corte_modelo|floatformat:"-2" }} %.{% else %}La predicción para este registro requiere T1 disponible y un modelo evaluado para sus datos.{% endif %}</p>
+{% if simulacion != None %}<p><a href="?">Ocultar simulación</a></p>{% elif simulacion_disponible %}<p><a class="boton secundario" href="?simular=1">Ver porcentaje de simulación</a></p>{% endif %}
+</section>
+<section class="panel">
+<h2>Resultados del diagnóstico</h2>
+<div class="notas">
+<div>
+<span>Fortalezas</span>
+<strong>{{ fila.fortalezas|length }}</strong>
+<small>Contenido evaluado</small>
+</div>
+<div>
+<span>Refuerzos</span>
+<strong>{{ fila.refuerzos|length }}</strong>
+<small>Contenido evaluado</small>
+</div>
+<div>
+<span>Historial</span>
+<strong>{{ fila.anios }}/2</strong>
+<small>Gestiones con notas</small>
+</div>
+</div>
+<p class="ayuda">Una fortaleza observada corresponde al máximo puntaje del contenido. Un puntaje menor genera una propuesta de refuerzo para revisión docente.</p>
+</section>
+</div>
+<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<div>
+<h2>Trayectoria registrada</h2>
+<p>Grado y paralelo reales de cada gestión</p>
+</div>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Gestión</th>
+<th>Curso</th>
+<th>Situación</th>
+<th>T1</th>
+<th>T2</th>
+<th>T3</th>
+<th>Anual</th>
+<th>Procedencia</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody>
+{% for r in historia %}<tr>
+<td>{{ r.gestion }}</td>
+<td>{{ r.grado }}.º {{ r.paralelo }}</td>
+<td>{{ r.get_situacion_display }}</td>
+<td>{{ r.t1|default_if_none:'Sin nota' }}</td>
+<td>{{ r.t2|default_if_none:'Sin nota' }}</td>
+<td>{{ r.t3|default_if_none:'Sin nota' }}</td>
+<td>{{ r.anual|default_if_none:'Sin nota' }}</td>
+<td class="historia-texto">{{ r.procedencia|default:'Sin indicar' }}</td>
+<td class="historia-texto">{{ r.observacion|default:'—' }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+<div class="ficha-inferior">
+<section class="panel">
+<h2>Diagnóstico por contenido</h2>
+<p class="ayuda">Temas organizados según el grado y el trimestre del programa recibido.</p>
+{% regroup fila.diagnostico by trimestre as trimestres %}{% for grupo in trimestres %}<details {% if grupo.grouper == 1 %}open{% endif %}>
+<summary>Trimestre {{ grupo.grouper }}</summary>
+<div class="grupo-contenidos">{% for item in grupo.list %}<div class="contenido-barra">
+<div>
+<strong>{{ item.nombre }}</strong>
+<span>{% if item.evaluacion %}{{ item.evaluacion.obtenido|floatformat:'-2' }} de {{ item.evaluacion.maximo|floatformat:'-2' }}{% else %}Sin evaluar{% endif %}</span>
+</div>{% if item.evaluacion %}<div class="barra {{ item.estado }}" role="meter" aria-label="{{ item.nombre }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.porcentaje|unlocalize }}">
+<span style="width:{{ item.porcentaje|unlocalize }}%">
+</span>
+</div>
+<small>{% if item.estado == 'fortaleza' %}Fortaleza observada{% else %}Contenido a reforzar{% endif %}</small>{% endif %}</div>{% endfor %}</div>
+</details>{% endfor %}</section>
+<section class="panel">
+<h2>Contexto de estudio</h2>
+<dl class="encuesta">
+<div>
+<dt>Días de práctica por semana</dt>
+<dd>{{ contexto.dias_practica|default:'Sin respuesta' }}</dd>
+</div>
+<div>
+<dt>Confianza para empezar un problema</dt>
+<dd>{{ contexto.confianza|default:'Sin respuesta' }}</dd>
+</div>
+<div>
+<dt>Apoyo elegido</dt>
+<dd>{{ contexto.apoyo|default:'Sin respuesta' }}</dd>
+</div>
+</dl>
+<p class="ayuda">Las respuestas aportan contexto pedagógico a la revisión del docente.</p>
+</section>
+</div>
+<section class="panel sugerencias">
+<h2>Fortalezas y refuerzo sugerido</h2>{% if fila.fortalezas %}<p class="fortaleza-texto">
+<strong>Fortalezas observadas</strong> {% for item in fila.fortalezas %}{{ item.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}{% for item in fila.refuerzos %}<article>
+<h3>{{ item.nombre }}</h3>
+<p>{{ item.sugerencia }}</p>
+</article>{% empty %}<p>{% if fila.fortalezas %}Mantener la práctica y ampliar los ejercicios de los contenidos evaluados.{% else %}Completar los puntajes del diagnóstico para orientar el refuerzo.{% endif %}</p>{% endfor %}<p class="ayuda">Las propuestas se generan mediante reglas del instrumento y pueden ajustarse al registrar una intervención.</p>
+</section>
+<section class="panel">
+<h2>Intervención docente</h2>{% for movimiento in registro.movimientos.all %}<p class="ayuda">Cambio de curso {{ movimiento.origen }} → {{ movimiento.destino }} · {{ movimiento.creado }}</p>{% endfor %}
+<p>Registra el apoyo acordado y su seguimiento.</p>{% if perms.historial.add_intervencion %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="boton primario" type="submit">Guardar intervención</button>
+</form>{% endif %}{% for item in intervenciones %}<article class="intervencion">
+<p>{{ item.descripcion|linebreaksbr }}</p>
+<small>{{ item.creado }} · {{ item.autor.get_username }}</small>
+</article>{% empty %}<p class="ayuda">Sin intervenciones visibles.</p>{% endfor %}</section>
+<p class="ayuda">{{ fuente }}. Los ejercicios incluidos en la planilla son un borrador para revisión docente.</p>
+{% include 'historial/resumen_aptitudes.html' %}{% endblock %}

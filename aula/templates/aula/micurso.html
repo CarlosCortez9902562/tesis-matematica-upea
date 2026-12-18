@@ -1,0 +1,10 @@
+{% extends 'aula/base.html' %}{% block body %}
+{% if not r %}<section>Solicita la confirmación de tu matrícula.</section>{% else %}
+{% if registros|length > 1 %}<form class="fila"><label>Gestión<select name="registro">{% for x in registros %}<option {% if r.pk == x.pk %}selected{% endif %} value="{{ x.pk }}">{{ x.gestion }} · {{ x.grado }}° {{ x.paralelo }}</option>{% endfor %}</select></label><button>Consultar</button></form>{% endif %}
+{% if progreso %}<small>{{ r.grado }}.º {{ r.paralelo }} · {{ r.gestion }}</small><h1>Mi progreso</h1>
+<div class="grid">{% include 'aula/pronostico.html' %}<section><h2>Notas oficiales</h2><div class="fila">{% include 'aula/notas.html' %}</div><h2>Mi trabajo por tema</h2>{% include 'aula/puntos.html' %}</section></div>
+{% include 'aula/historia.html' %}
+{% else %}<div class="hero"><small>Mi curso · {{ r.gestion }} · {{ r.grado }}.º {{ r.paralelo }}</small><h1>Hola, {{ user.personal.apodo|default:user.first_name|default:user.username }}</h1><p>{{ c.unidad.nombre }}</p>
+{% if siguiente %}<a class="btn" href="/practica/{{ siguiente.pk }}/">Empezar práctica →</a>{% else %}<a class="btn" href="/progreso/">Ver mi progreso →</a>{% endif %}</div>
+<div class="grid"><section><small>Matemática</small><h2>Temas del curso</h2>{% include 'aula/avance.html' %}</section>
+<section><small>Mi cuaderno</small><h2>Temas para practicar</h2>{% for t in tareas %}<article><span class="chip">{{ t.estado }}</span><h3>{{ t.tema }}</h3><p>{{ t.decision }}</p><a href="/practica/{{ t.pk }}/">{% if t.revisada %}Leer devolución{% else %}Ver práctica{% endif %} →</a></article>{% empty %}Sin tareas asignadas.{% endfor %}{% include 'aula/puntos.html' %}</section></div>{% endif %}{% endif %}{% endblock %}

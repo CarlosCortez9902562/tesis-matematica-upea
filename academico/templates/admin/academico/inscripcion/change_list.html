@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  {% if seguimiento_url %}
+    <li><a href="{{ seguimiento_url }}">Tablero de Matemática (demo)</a></li>
+  {% endif %}
+  {% if vista_previa_matematica_url %}
+    <li><a href="{{ vista_previa_matematica_url }}">Vista previa XLSX de Matemática</a></li>
+  {% endif %}
+  {% if prediccion_anual_demo_url %}
+    <li><a href="{{ prediccion_anual_demo_url }}">Predicción anual de Matemática (demo)</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'aula/base.html' %}{% block body %}
+<div class="hero"><small>Docencia · Secundaria</small><h1>Mis cursos</h1><p>{{ user.unidad.nombre }}</p><a class="btn" href="/estadisticas/">Ver rendimiento →</a></div>
+<div class="titulo"><h2>Matemática</h2><span>{{ cursos|length }} cursos asignados</span></div>
+<div class="grid">{% for c in cursos %}<a href="{% url 'curso' c.pk %}" class="panel enlace tarjeta"><div class="portada"><span>{{ c.curso.grado }}° {{ c.curso.paralelo }}</span><b aria-hidden="true">{% if c.curso.grado == 4 %}x² + y²{% else %}sin θ{% endif %}</b></div><div class="info"><small>Gestión {{ c.gestion.anio }} · {{ c.inscripciones.count }} matrículas</small><h2>{{ c.curso.grado }}.º de secundaria · {{ c.curso.paralelo }}</h2>Abrir curso →</div></a>{% empty %}<section>Solicita la asignación de un curso al administrador.</section>{% endfor %}</div>
+{% endblock %}

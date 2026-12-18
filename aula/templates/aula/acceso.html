@@ -1,0 +1,5 @@
+{% extends 'aula/base.html' %}{% block body %}
+<section class="login"><small>Matemática · Secundaria</small><h1>{% if user.is_authenticated %}Mi contraseña{% else %}Ingresa a tu aula{% endif %}</h1>
+{% if user.cambiar_clave %}<p>Crea una contraseña personal antes de continuar.</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>{% if user.is_authenticated %}Guardar contraseña{% else %}Ingresar{% endif %}</button></form></section>
+{% endblock %}

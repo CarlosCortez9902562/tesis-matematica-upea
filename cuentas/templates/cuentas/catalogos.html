@@ -1,0 +1,36 @@
+{% extends 'historial/base.html' %}{% block content %}<header class="cabecera">
+<div>
+<h1>Altas en bloque</h1>
+<p>La unidad, gestión y curso inicial se fijan antes de revisar el catálogo.</p>
+</div>
+</header>
+<section class="panel formulario-panel">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="boton secundario" name="accion" value="plantilla">Descargar plantilla de catálogo</button>
+<button class="boton primario" name="accion" value="revisar">Revisar lote</button>
+</form>
+</section>{% if previa %}<section class="panel tabla-panel">
+<div class="panel-cabecera">
+<h2>Vista previa del catálogo</h2>
+<span>{{ previa.filas|length }} filas válidas · {{ previa.errores|length }} incidencias</span>
+</div>{% if previa.errores %}<ul>{% for error in previa.errores %}<li>Fila {{ error.fila }}. {{ error.mensaje }}</li>{% endfor %}</ul>{% endif %}<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Fila</th>
+<th>Código</th>
+<th>Datos</th>
+<th>Acción prevista</th>
+</tr>
+</thead>
+<tbody>{% for fila in previa.filas %}<tr>
+<td>{{ fila.numero }}</td>
+<td>{{ fila.codigo }}</td>
+<td>{{ fila.nombres }}{% if fila.grado %}{{ fila.grado }}.º {{ fila.paralelo }}{% endif %}</td>
+<td>{{ fila.accion }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>{% if previa.filas and not previa.errores %}<div class="confirmacion">
+<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+<button class="boton primario" name="accion" value="confirmar">Confirmar altas en bloque</button>
+</form>
+</div>{% endif %}</section>{% endif %}{% endblock %}

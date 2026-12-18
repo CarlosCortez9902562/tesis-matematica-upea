@@ -1,0 +1,9 @@
+AULA MATEMATICA 2027
+Extrae todo el ZIP en una carpeta nueva. Instala Python 3.12.
+Abre INICIAR_AULA.bat y deja la consola abierta.
+Entra en http://127.0.0.1:8012/
+Para la simulacion entra con admin, docente o estudiante.
+Clave de prueba: Practica-26!
+
+Consulta README.md para las instrucciones completas y la instalacion privada.
+Mantener la informacion institucional fuera de la demostracion.

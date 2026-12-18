@@ -1,0 +1,2 @@
+{% for tema,n,fecha in temario %}{% ifchanged n %}<h3>Trimestre {{ n }}</h3>{% endifchanged %}<article>{{ tema }} {% if fecha %}<span class="chip">Avanzado · {{ fecha|date:"d/m" }}</span>{% endif %}</article>{% endfor %}
+<p class="meta">Selección de Planes y Programas · Matemática de secundaria, pp. 42–44.</p>

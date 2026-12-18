@@ -1,0 +1,7 @@
+{% extends 'historial/base.html' %}{% block title %}Ingresar · Matemática{% endblock %}{% block content %}<section class="panel formulario-panel acceso-panel">
+<p class="sobretexto">Seguimiento académico</p>
+<h1>Ingresa a Matemática</h1>
+<p>Tu cuenta determina el panel y los cursos disponibles.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="boton primario" type="submit">Iniciar sesión</button>
+</form>
+</section>{% endblock %}
